@@ -8,7 +8,9 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
 
-/** Administrator credentials. Passwords are stored only as BCrypt hashes. */
+/**
+ * Administrator credentials. Passwords are stored only as BCrypt hashes.
+ */
 @Entity
 @Table(
         name = "admin_users",
@@ -38,7 +40,15 @@ public class AdminUser {
         this.passwordHash = passwordHash;
     }
 
-    public Long getId() { return id; }
-    public String getUsername() { return username; }
-    public String getPasswordHash() { return passwordHash; }
+    public Long getId() {
+        return id;
+    }
+
+    public String getUsername() {
+        return username;
+    }
+
+    public String getPasswordHash() {
+        return passwordHash;
+    }
 }

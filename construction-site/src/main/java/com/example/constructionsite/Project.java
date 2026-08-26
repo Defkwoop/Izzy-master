@@ -48,29 +48,29 @@ public class Project {
     private byte[] imageData;
 
     @Column(name = "image_height")
-        private Integer imageHeight;
+    private Integer imageHeight;
 
     @Column(name = "image_position", length = 20)
-        private String imagePosition;
+    private String imagePosition;
 
-        public int getImageHeight() {
+    public int getImageHeight() {
         return imageHeight == null ? 220 : imageHeight;
     }
 
     public void setImageHeight(Integer imageHeight) {
-    int requestedHeight =
-            imageHeight == null ? 220 : imageHeight;
+        int requestedHeight
+                = imageHeight == null ? 220 : imageHeight;
 
         this.imageHeight = Math.max(
-            120,
-            Math.min(480, requestedHeight)
+                120,
+                Math.min(480, requestedHeight)
         );
     }
 
     public int getDisplayOrder() {
         return displayOrder == null
-            ? Integer.MAX_VALUE
-            : displayOrder;
+                ? Integer.MAX_VALUE
+                : displayOrder;
     }
 
     public void setDisplayOrder(int displayOrder) {
@@ -79,16 +79,16 @@ public class Project {
 
     public String getImagePosition() {
         return imagePosition == null || imagePosition.isBlank()
-            ? "center"
-            : imagePosition;
+                ? "center"
+                : imagePosition;
     }
 
     public void setImagePosition(String imagePosition) {
         if ("top".equals(imagePosition)
-            || "bottom".equals(imagePosition)) {
-        this.imagePosition = imagePosition;
+                || "bottom".equals(imagePosition)) {
+            this.imagePosition = imagePosition;
         } else {
-        this.imagePosition = "center";
+            this.imagePosition = "center";
         }
     }
 
@@ -107,24 +107,58 @@ public class Project {
         this.featured = featured;
     }
 
-    public Long getId() { return id; }
-    public String getName() { return name; }
-    public void setName(String name) { this.name = name; }
-    public String getDescription() { return description; }
-    public void setDescription(String description) { this.description = description; }
-    public boolean isVisible() { return visible; }
-    public void setVisible(boolean visible) { this.visible = visible; }
-    public boolean isFeatured() { return featured; }
-    public void setFeatured(boolean featured) { this.featured = featured; }
+    public Long getId() {
+        return id;
+    }
 
-    public String getImageFileName() { return imageFileName; }
-    public String getImageContentType() { return imageContentType; }
-    public byte[] getImageData() { return imageData; }
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
+    public boolean isVisible() {
+        return visible;
+    }
+
+    public void setVisible(boolean visible) {
+        this.visible = visible;
+    }
+
+    public boolean isFeatured() {
+        return featured;
+    }
+
+    public void setFeatured(boolean featured) {
+        this.featured = featured;
+    }
+
+    public String getImageFileName() {
+        return imageFileName;
+    }
+
+    public String getImageContentType() {
+        return imageContentType;
+    }
+
+    public byte[] getImageData() {
+        return imageData;
+    }
 
     public boolean hasImage() {
         return imageData != null
-            && imageData.length > 0
-            && imageContentType != null;
+                && imageData.length > 0
+                && imageContentType != null;
     }
 
     public void setImage(String fileName, String contentType, byte[] data) {

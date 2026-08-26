@@ -14,10 +14,10 @@ import com.vaadin.flow.router.Route;
 import com.vaadin.flow.server.auth.AnonymousAllowed;
 
 /**
- * "Projects" sub-page: a strict 3-per-row grid of current projects
- * (pulled from the database), followed by a list of services offered.
- * Service names are translated via the keys below; project names and
- * descriptions come from the database as entered.
+ * "Projects" sub-page: a strict 3-per-row grid of current projects (pulled from
+ * the database), followed by a list of services offered. Service names are
+ * translated via the keys below; project names and descriptions come from the
+ * database as entered.
  */
 @Route(value = "projects", layout = MainLayout.class)
 @AnonymousAllowed
@@ -41,7 +41,7 @@ public class ProjectsView extends VerticalLayout implements HasDynamicTitle {
         grid.addClassName("project-grid");
 
         List<Project> projects = projectRepository
-        .findByVisibleTrueOrderByDisplayOrderAscIdAsc();
+                .findByVisibleTrueOrderByDisplayOrderAscIdAsc();
         if (projects.isEmpty()) {
             grid.add(new Paragraph(getTranslation("projects.empty")));
         } else {
@@ -53,7 +53,7 @@ public class ProjectsView extends VerticalLayout implements HasDynamicTitle {
 
         add(buildServicesSection());
     }
-    
+
     @Override
     public String getPageTitle() {
         return getTranslation("page-title.projects");

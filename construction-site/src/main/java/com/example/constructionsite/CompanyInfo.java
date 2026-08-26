@@ -1,9 +1,9 @@
 package com.example.constructionsite;
 
 /**
- * Central place for org details used across the site (footer, contact
- * page, map embed). Edit the values here once - they'll update
- * everywhere they're referenced.
+ * Central place for org details used across the site (footer, contact page, map
+ * embed). Edit the values here once - they'll update everywhere they're
+ * referenced.
  */
 public final class CompanyInfo {
 
@@ -33,6 +33,6 @@ public final class CompanyInfo {
     // Replace the address in the "q=" parameter with your real address
     // (spaces as "+"), or generate a richer embed code from
     // Google Maps > Share > Embed a map, and paste just the src="..." URL here.
-    public static final String MAPS_EMBED_URL =
-            "https://www.google.com/maps?q=Berek+36,+43232+Berek,+Hrvatska&output=embed";
+    public static final String MAPS_EMBED_URL
+            = "https://www.google.com/maps?q=Berek+36,+43232+Berek,+Hrvatska&output=embed";
 }

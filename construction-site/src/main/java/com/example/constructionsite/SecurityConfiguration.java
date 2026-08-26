@@ -54,13 +54,13 @@ public class SecurityConfiguration extends VaadinWebSecurity {
         return username -> repository
                 .findByUsernameIgnoreCase(username.trim())
                 .map(admin -> User.withUsername(admin.getUsername())
-                        .password(admin.getPasswordHash())
-                        .roles("ADMIN")
-                        .build())
-                .orElseThrow(() ->
-                        new UsernameNotFoundException(
-                                "Unknown administrator"
-                        )
+                .password(admin.getPasswordHash())
+                .roles("ADMIN")
+                .build())
+                .orElseThrow(()
+                        -> new UsernameNotFoundException(
+                        "Unknown administrator"
+                )
                 );
     }
 }

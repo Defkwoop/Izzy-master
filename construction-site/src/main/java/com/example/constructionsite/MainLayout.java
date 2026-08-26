@@ -24,9 +24,9 @@ import com.vaadin.flow.server.VaadinSession;
 import com.vaadin.flow.spring.security.AuthenticationContext;
 
 /**
- * Shared page shell: see-through header (logo + nav + language toggle)
- * fixed to the top, routed page content in the middle, a multi-column
- * footer, and a floating "Contact" button - all present on every page.
+ * Shared page shell: see-through header (logo + nav + language toggle) fixed to
+ * the top, routed page content in the middle, a multi-column footer, and a
+ * floating "Contact" button - all present on every page.
  */
 public class MainLayout extends VerticalLayout implements RouterLayout {
 
@@ -34,9 +34,9 @@ public class MainLayout extends VerticalLayout implements RouterLayout {
     private final AuthenticationContext authenticationContext;
 
     public MainLayout(
-        AuthenticationContext authenticationContext
+            AuthenticationContext authenticationContext
     ) {
-    this.authenticationContext = authenticationContext;
+        this.authenticationContext = authenticationContext;
         setSizeFull();
         setPadding(false);
         setSpacing(false);
@@ -59,8 +59,8 @@ public class MainLayout extends VerticalLayout implements RouterLayout {
 
     private HorizontalLayout buildHeader() {
         Image logo = new Image(
-        "/images/IzzyW2.png",
-        "Izzy Gradnja Novak Logo");
+                "/images/IzzyW2.png",
+                "Izzy Gradnja Novak Logo");
         logo.setHeight("40px");
 
         H1 title = new H1(CompanyInfo.NAME);
@@ -86,17 +86,17 @@ public class MainLayout extends VerticalLayout implements RouterLayout {
         nav.addClassName("nav-links");
 
         if (authenticationContext
-        .getAuthenticatedUser(UserDetails.class)
-        .isPresent()) {
+                .getAuthenticatedUser(UserDetails.class)
+                .isPresent()) {
 
-        nav.add(new RouterLink("Admin", AdminView.class));
+            nav.add(new RouterLink("Admin", AdminView.class));
 
-        Button logoutButton = new Button(
-            "Sign out",
-            event -> authenticationContext.logout()
-        );
-        logoutButton.addClassName("admin-logout-btn");
-        nav.add(logoutButton);
+            Button logoutButton = new Button(
+                    "Sign out",
+                    event -> authenticationContext.logout()
+            );
+            logoutButton.addClassName("admin-logout-btn");
+            nav.add(logoutButton);
         }
 
         HorizontalLayout header = new HorizontalLayout(branding, nav);
@@ -108,10 +108,10 @@ public class MainLayout extends VerticalLayout implements RouterLayout {
     }
 
     /**
-     * Swaps the site language between English and Croatian. The choice is
-     * saved on the session (so it persists as you navigate) and the page
-     * is reloaded so every component re-reads its text via
-     * getTranslation(...) in the new language.
+     * Swaps the site language between English and Croatian. The choice is saved
+     * on the session (so it persists as you navigate) and the page is reloaded
+     * so every component re-reads its text via getTranslation(...) in the new
+     * language.
      */
     private void toggleLanguage() {
         Locale current = UI.getCurrent().getLocale();
@@ -133,8 +133,8 @@ public class MainLayout extends VerticalLayout implements RouterLayout {
                 getTranslation("contact.email") + ": " + CompanyInfo.EMAIL);
 
         Div copyrightColumn = footerColumn(
-            CompanyInfo.LEGAL_NAME,
-            "© " + java.time.Year.now()
+                CompanyInfo.LEGAL_NAME,
+                "© " + java.time.Year.now()
                 + " — " + getTranslation("footer.copyright")
         );
 

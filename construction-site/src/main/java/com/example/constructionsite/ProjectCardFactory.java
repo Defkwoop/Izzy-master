@@ -8,12 +8,14 @@ import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.server.StreamResource;
 
-/** Builds the same database-backed card for both public pages. */
+/**
+ * Builds the same database-backed card for both public pages.
+ */
 final class ProjectCardFactory {
 
     private ProjectCardFactory() {
     }
-    
+
     static VerticalLayout create(Project project) {
         VerticalLayout card = new VerticalLayout();
         card.addClassName("project-card");
@@ -21,10 +23,10 @@ final class ProjectCardFactory {
         if (project.hasImage()) {
             byte[] imageData = project.getImageData();
 
-            String fileName =
-                    project.getImageFileName() == null
-                            ? "project-image"
-                            : project.getImageFileName();
+            String fileName
+                    = project.getImageFileName() == null
+                    ? "project-image"
+                    : project.getImageFileName();
 
             StreamResource resource = new StreamResource(
                     fileName,
@@ -40,14 +42,14 @@ final class ProjectCardFactory {
             );
             image.addClassName("project-card-image");
             image.getStyle().set(
-        "height",
-        project.getImageHeight() + "px"
-        );
-        image.getStyle().set(
-                "object-position",
-                project.getImagePosition()
-        );
-                card.add(image);
+                    "height",
+                    project.getImageHeight() + "px"
+            );
+            image.getStyle().set(
+                    "object-position",
+                    project.getImagePosition()
+            );
+            card.add(image);
         }
 
         card.add(
@@ -57,5 +59,5 @@ final class ProjectCardFactory {
 
         return card;
     }
-    
+
 }

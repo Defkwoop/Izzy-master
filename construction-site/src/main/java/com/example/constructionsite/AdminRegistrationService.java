@@ -7,7 +7,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Creates the initial administrator and permanently closes public setup. */
+/**
+ * Creates the initial administrator and permanently closes public setup.
+ */
 @Service
 public class AdminRegistrationService {
 
@@ -41,7 +43,7 @@ public class AdminRegistrationService {
         if (!normalizedUsername.matches("[a-z0-9._-]{3,64}")) {
             throw new IllegalArgumentException(
                     "Username must be 3-64 characters and use only letters, "
-                            + "numbers, dots, dashes or underscores."
+                    + "numbers, dots, dashes or underscores."
             );
         }
 

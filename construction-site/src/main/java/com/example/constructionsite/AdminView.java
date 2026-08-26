@@ -39,28 +39,28 @@ import jakarta.annotation.security.RolesAllowed;
 public class AdminView extends VerticalLayout {
 
     private final ProjectRepository repository;
-    private final Grid<Project> projectGrid =
-            new Grid<>(Project.class, false);
+    private final Grid<Project> projectGrid
+            = new Grid<>(Project.class, false);
 
-    private final TextField nameField =
-            new TextField("Project name");
-    private final TextArea descriptionField =
-            new TextArea("Description");
-    private final Checkbox visibleField =
-            new Checkbox("Visible on Projects page");
-    private final Checkbox featuredField =
-            new Checkbox("Featured on homepage");
+    private final TextField nameField
+            = new TextField("Project name");
+    private final TextArea descriptionField
+            = new TextArea("Description");
+    private final Checkbox visibleField
+            = new Checkbox("Visible on Projects page");
+    private final Checkbox featuredField
+            = new Checkbox("Featured on homepage");
 
     private final MemoryBuffer imageBuffer = new MemoryBuffer();
     private final Upload imageUpload = new Upload(imageBuffer);
     private final Image imagePreview = new Image();
-    private final Paragraph imageStatus =
-            new Paragraph("No project image selected.");
+    private final Paragraph imageStatus
+            = new Paragraph("No project image selected.");
 
-    private final Button deleteButton =
-            new Button("Delete project");
-    private final Button removeImageButton =
-            new Button("Remove picture");
+    private final Button deleteButton
+            = new Button("Delete project");
+    private final Button removeImageButton
+            = new Button("Remove picture");
 
     private Project selectedProject;
     private byte[] pendingImageData;
@@ -72,22 +72,22 @@ public class AdminView extends VerticalLayout {
         this.repository = repository;
 
         addClassName("admin-view");
-                setWidthFull();
+        setWidthFull();
         setAlignItems(FlexComponent.Alignment.STRETCH);
 
         add(
                 new H1("Projects and pictures"),
                 new Paragraph(
                         "Create, update, hide, feature or delete "
-                                + "the projects displayed on the website."
+                        + "the projects displayed on the website."
                 )
         );
 
         configureGrid();
         VerticalLayout editor = buildEditor();
 
-        HorizontalLayout workspace =
-                new HorizontalLayout(projectGrid, editor);
+        HorizontalLayout workspace
+                = new HorizontalLayout(projectGrid, editor);
         workspace.addClassName("admin-workspace");
         workspace.setWidthFull();
         workspace.setAlignItems(FlexComponent.Alignment.START);
@@ -98,142 +98,142 @@ public class AdminView extends VerticalLayout {
 
         clearEditor();
         refreshGrid();
-        }
+    }
 
-        private final IntegerField imageHeightField =
-                new IntegerField("Picture height");
+    private final IntegerField imageHeightField
+            = new IntegerField("Picture height");
 
-        private final ComboBox<String> imagePositionField =
-                new ComboBox<>("Picture position");
+    private final ComboBox<String> imagePositionField
+            = new ComboBox<>("Picture position");
 
-        private void configureGrid() {
-    projectGrid.addColumn(Project::getName)
-            .setHeader("Project")
-            .setAutoWidth(true)
-            .setFlexGrow(1);
+    private void configureGrid() {
+        projectGrid.addColumn(Project::getName)
+                .setHeader("Project")
+                .setAutoWidth(true)
+                .setFlexGrow(1);
 
-            projectGrid.addColumn(
-        project -> project.getDisplayOrder() + 1
-)
-        .setHeader("Order")
+        projectGrid.addColumn(
+                project -> project.getDisplayOrder() + 1
+        )
+                .setHeader("Order")
                 .setAutoWidth(true)
                 .setFlexGrow(0);
-    projectGrid.addColumn(
-            project -> project.isVisible() ? "Yes" : "No"
-    )
-            .setHeader("Visible")
-            .setAutoWidth(true);
+        projectGrid.addColumn(
+                project -> project.isVisible() ? "Yes" : "No"
+        )
+                .setHeader("Visible")
+                .setAutoWidth(true);
 
-    projectGrid.addColumn(
-            project -> project.isFeatured() ? "Yes" : "No"
-    )
-            .setHeader("Featured")
-            .setAutoWidth(true);
+        projectGrid.addColumn(
+                project -> project.isFeatured() ? "Yes" : "No"
+        )
+                .setHeader("Featured")
+                .setAutoWidth(true);
 
-    projectGrid.addColumn(
-            project -> project.hasImage() ? "Yes" : "No"
-    )
-            .setHeader("Picture")
-            .setAutoWidth(true);
+        projectGrid.addColumn(
+                project -> project.hasImage() ? "Yes" : "No"
+        )
+                .setHeader("Picture")
+                .setAutoWidth(true);
 
-    /*
+        /*
      * Buttons displayed beside every project.
-     */
-    projectGrid.addComponentColumn(project -> {
-        Button moveUpButton = new Button(
-        "↑",
-        event -> moveProject(project, -1)
-);
-moveUpButton.setAriaLabel("Move project up");
-moveUpButton.addThemeVariants(
-        ButtonVariant.LUMO_SMALL,
-        ButtonVariant.LUMO_TERTIARY
-);
+         */
+        projectGrid.addComponentColumn(project -> {
+            Button moveUpButton = new Button(
+                    "↑",
+                    event -> moveProject(project, -1)
+            );
+            moveUpButton.setAriaLabel("Move project up");
+            moveUpButton.addThemeVariants(
+                    ButtonVariant.LUMO_SMALL,
+                    ButtonVariant.LUMO_TERTIARY
+            );
 
-Button moveDownButton = new Button(
-        "↓",
-        event -> moveProject(project, 1)
-);
-moveDownButton.setAriaLabel("Move project down");
-moveDownButton.addThemeVariants(
-        ButtonVariant.LUMO_SMALL,
-        ButtonVariant.LUMO_TERTIARY
-);
+            Button moveDownButton = new Button(
+                    "↓",
+                    event -> moveProject(project, 1)
+            );
+            moveDownButton.setAriaLabel("Move project down");
+            moveDownButton.addThemeVariants(
+                    ButtonVariant.LUMO_SMALL,
+                    ButtonVariant.LUMO_TERTIARY
+            );
 
-        Button editButton = new Button(
-                "Edit",
-                event -> {
-                    projectGrid.select(project);
-                    editProject(project);
-                }
-        );
+            Button editButton = new Button(
+                    "Edit",
+                    event -> {
+                        projectGrid.select(project);
+                        editProject(project);
+                    }
+            );
 
-        editButton.addThemeVariants(
-                ButtonVariant.LUMO_SMALL,
-                ButtonVariant.LUMO_PRIMARY
-        );
+            editButton.addThemeVariants(
+                    ButtonVariant.LUMO_SMALL,
+                    ButtonVariant.LUMO_PRIMARY
+            );
 
-        Button visibilityButton = new Button(
-                project.isVisible() ? "Hide" : "Show",
-                event -> toggleVisibility(project)
-        );
+            Button visibilityButton = new Button(
+                    project.isVisible() ? "Hide" : "Show",
+                    event -> toggleVisibility(project)
+            );
 
-        visibilityButton.addThemeVariants(
-                ButtonVariant.LUMO_SMALL,
-                ButtonVariant.LUMO_TERTIARY
-        );
+            visibilityButton.addThemeVariants(
+                    ButtonVariant.LUMO_SMALL,
+                    ButtonVariant.LUMO_TERTIARY
+            );
 
-        Button removeButton = new Button(
-                "Delete",
-                event -> confirmDelete(project)
-        );
+            Button removeButton = new Button(
+                    "Delete",
+                    event -> confirmDelete(project)
+            );
 
-        removeButton.addThemeVariants(
-                ButtonVariant.LUMO_SMALL,
-                ButtonVariant.LUMO_ERROR,
-                ButtonVariant.LUMO_TERTIARY
-        );
+            removeButton.addThemeVariants(
+                    ButtonVariant.LUMO_SMALL,
+                    ButtonVariant.LUMO_ERROR,
+                    ButtonVariant.LUMO_TERTIARY
+            );
 
-        HorizontalLayout actions = new HorizontalLayout(
-                moveUpButton,
-                moveDownButton,
-                editButton,
-                visibilityButton,
-                removeButton
-        );
-        actions.setSpacing(true);
-        actions.getStyle().set("flex-wrap", "wrap");
+            HorizontalLayout actions = new HorizontalLayout(
+                    moveUpButton,
+                    moveDownButton,
+                    editButton,
+                    visibilityButton,
+                    removeButton
+            );
+            actions.setSpacing(true);
+            actions.getStyle().set("flex-wrap", "wrap");
 
-        return actions;
+            return actions;
         })
-        .setHeader("Actions")
-        .setAutoWidth(true)
-        .setFlexGrow(0);
+                .setHeader("Actions")
+                .setAutoWidth(true)
+                .setFlexGrow(0);
 
         projectGrid.addClassName("admin-project-grid");
         projectGrid.setWidthFull();
 
         projectGrid.getColumns().forEach(
-        column -> column.setResizable(true)
+                column -> column.setResizable(true)
         );
 
         /*
      * Clicking anywhere else on a row also opens that project
      * in the editor.
-     */
+         */
         projectGrid.asSingleSelect()
-        .addValueChangeListener(event -> {
-                Project project = event.getValue();
+                .addValueChangeListener(event -> {
+                    Project project = event.getValue();
 
-                if (project != null) {
-                editProject(project);
-                }
-        });
-        }
+                    if (project != null) {
+                        editProject(project);
+                    }
+                });
+    }
 
-        private final Paragraph databaseStatus = new Paragraph();
+    private final Paragraph databaseStatus = new Paragraph();
 
-        private VerticalLayout buildEditor() {
+    private VerticalLayout buildEditor() {
         nameField.setRequired(true);
         nameField.setMaxLength(255);
         nameField.setWidthFull();
@@ -268,7 +268,7 @@ moveDownButton.addThemeVariants(
                 imageHeightField,
                 imagePositionField
         );
-                imageSettings.setWidthFull();
+        imageSettings.setWidthFull();
 
         imageUpload.addSucceededListener(
                 event -> receiveImage(event.getFileName())
@@ -288,15 +288,15 @@ moveDownButton.addThemeVariants(
                 ButtonVariant.LUMO_TERTIARY
         );
 
-        Button newButton =
-                new Button("New project", event -> clearEditor());
+        Button newButton
+                = new Button("New project", event -> clearEditor());
 
-        Button saveButton =
-                new Button("Save project", event -> saveProject());
+        Button saveButton
+                = new Button("Save project", event -> saveProject());
         saveButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
 
         deleteButton.addClickListener(
-        event -> confirmDelete(selectedProject)
+                event -> confirmDelete(selectedProject)
         );
         deleteButton.addThemeVariants(ButtonVariant.LUMO_ERROR);
 
@@ -333,8 +333,8 @@ moveDownButton.addThemeVariants(
         try (InputStream input = imageBuffer.getInputStream()) {
             byte[] bytes = input.readAllBytes();
 
-            String detectedContentType =
-                    ProjectImageValidator
+            String detectedContentType
+                    = ProjectImageValidator
                             .validateAndDetectContentType(bytes);
 
             pendingImageData = bytes;
@@ -350,7 +350,7 @@ moveDownButton.addThemeVariants(
 
             imageStatus.setText(
                     "New picture ready to save: "
-                            + pendingImageFileName
+                    + pendingImageFileName
             );
         } catch (IOException | IllegalArgumentException exception) {
             pendingImageData = null;
@@ -362,92 +362,92 @@ moveDownButton.addThemeVariants(
     }
 
     private void moveProject(Project project, int movement) {
-    List<Project> projects = getProjectsInDisplayOrder();
+        List<Project> projects = getProjectsInDisplayOrder();
 
-    int currentIndex = -1;
+        int currentIndex = -1;
 
-    for (int index = 0; index < projects.size(); index++) {
-        if (projects.get(index).getId().equals(project.getId())) {
-            currentIndex = index;
-            break;
+        for (int index = 0; index < projects.size(); index++) {
+            if (projects.get(index).getId().equals(project.getId())) {
+                currentIndex = index;
+                break;
+            }
         }
-    }
 
-    if (currentIndex == -1) {
-        return;
-    }
+        if (currentIndex == -1) {
+            return;
+        }
 
-    int targetIndex = currentIndex + movement;
+        int targetIndex = currentIndex + movement;
 
-    if (targetIndex < 0 || targetIndex >= projects.size()) {
-        return;
-    }
+        if (targetIndex < 0 || targetIndex >= projects.size()) {
+            return;
+        }
 
-    Collections.swap(projects, currentIndex, targetIndex);
+        Collections.swap(projects, currentIndex, targetIndex);
 
-    for (int index = 0; index < projects.size(); index++) {
-        projects.get(index).setDisplayOrder(index);
-    }
-
-    repository.saveAllAndFlush(projects);
-    refreshGrid();
-
-    Notification success = Notification.show(
-            "Project order updated."
-    );
-    success.addThemeVariants(
-            NotificationVariant.LUMO_SUCCESS
-    );
-}
-
-private List<Project> getProjectsInDisplayOrder() {
-    List<Project> projects = repository.findAll();
-
-    projects.sort(
-            Comparator
-                    .comparingInt(Project::getDisplayOrder)
-                    .thenComparing(
-                            Project::getId,
-                            Comparator.nullsLast(Long::compareTo)
-                    )
-    );
-
-    boolean orderChanged = false;
-
-    for (int index = 0; index < projects.size(); index++) {
-        if (projects.get(index).getDisplayOrder() != index) {
+        for (int index = 0; index < projects.size(); index++) {
             projects.get(index).setDisplayOrder(index);
-            orderChanged = true;
         }
+
+        repository.saveAllAndFlush(projects);
+        refreshGrid();
+
+        Notification success = Notification.show(
+                "Project order updated."
+        );
+        success.addThemeVariants(
+                NotificationVariant.LUMO_SUCCESS
+        );
     }
 
-    if (orderChanged) {
-        return repository.saveAllAndFlush(projects);
-    }
+    private List<Project> getProjectsInDisplayOrder() {
+        List<Project> projects = repository.findAll();
 
-    return projects;
-}
+        projects.sort(
+                Comparator
+                        .comparingInt(Project::getDisplayOrder)
+                        .thenComparing(
+                                Project::getId,
+                                Comparator.nullsLast(Long::compareTo)
+                        )
+        );
+
+        boolean orderChanged = false;
+
+        for (int index = 0; index < projects.size(); index++) {
+            if (projects.get(index).getDisplayOrder() != index) {
+                projects.get(index).setDisplayOrder(index);
+                orderChanged = true;
+            }
+        }
+
+        if (orderChanged) {
+            return repository.saveAllAndFlush(projects);
+        }
+
+        return projects;
+    }
 
     private void toggleVisibility(Project project) {
-    project.setVisible(!project.isVisible());
-    repository.saveAndFlush(project);
+        project.setVisible(!project.isVisible());
+        repository.saveAndFlush(project);
 
-    refreshGrid();
+        refreshGrid();
 
-    Notification notification = Notification.show(
-            project.isVisible()
-                    ? "Project is now visible on the website."
-                    : "Project has been hidden from the website."
-    );
-    notification.addThemeVariants(
-            NotificationVariant.LUMO_SUCCESS
-    );
-}
+        Notification notification = Notification.show(
+                project.isVisible()
+                ? "Project is now visible on the website."
+                : "Project has been hidden from the website."
+        );
+        notification.addThemeVariants(
+                NotificationVariant.LUMO_SUCCESS
+        );
+    }
 
-        private void editProject(Project project) {
-                if (project == null) {
-                return;
-                }
+    private void editProject(Project project) {
+        if (project == null) {
+            return;
+        }
 
         selectedProject = project;
         resetPendingImage();
@@ -465,25 +465,25 @@ private List<Project> getProjectsInDisplayOrder() {
         deleteButton.setEnabled(true);
 
         if (project.hasImage()) {
-        updateImagePreview(
-                project.getImageData(),
-                project.getImageContentType(),
-                project.getImageFileName()
-                );
+            updateImagePreview(
+                    project.getImageData(),
+                    project.getImageContentType(),
+                    project.getImageFileName()
+            );
 
-                imageStatus.setText(
-                "Current picture: "
-                        + valueOrEmpty(project.getImageFileName())
-                );
-                removeImageButton.setEnabled(true);
+            imageStatus.setText(
+                    "Current picture: "
+                    + valueOrEmpty(project.getImageFileName())
+            );
+            removeImageButton.setEnabled(true);
         } else {
-                hideImagePreview();
-                imageStatus.setText(
-                "This project has no picture."
-                );
-                removeImageButton.setEnabled(false);
-                }
+            hideImagePreview();
+            imageStatus.setText(
+                    "This project has no picture."
+            );
+            removeImageButton.setEnabled(false);
         }
+    }
 
     private void clearEditor() {
         selectedProject = null;
@@ -502,8 +502,6 @@ private List<Project> getProjectsInDisplayOrder() {
     private void saveProject() {
         String name = nameField.getValue().trim();
 
-        
-
         if (name.isEmpty()) {
             nameField.setInvalid(true);
             nameField.setErrorMessage(
@@ -514,31 +512,31 @@ private List<Project> getProjectsInDisplayOrder() {
 
         nameField.setInvalid(false);
 
-       Project project = selectedProject == null
-        ? new Project(
-                name,
-                descriptionField.getValue().trim(),
-                visibleField.getValue(),
-                featuredField.getValue()
-        )
-        : selectedProject;
+        Project project = selectedProject == null
+                ? new Project(
+                        name,
+                        descriptionField.getValue().trim(),
+                        visibleField.getValue(),
+                        featuredField.getValue()
+                )
+                : selectedProject;
 
-/*
+        /*
  * New projects are placed at the end of the current list.
  * Existing projects keep their current display order.
- */
-if (selectedProject == null) {
-    project.setDisplayOrder(
-            Math.toIntExact(repository.count())
-    );
-}
+         */
+        if (selectedProject == null) {
+            project.setDisplayOrder(
+                    Math.toIntExact(repository.count())
+            );
+        }
 
-project.setName(name);
-project.setDescription(
-        descriptionField.getValue().trim()
-);
-project.setVisible(visibleField.getValue());
-project.setFeatured(featuredField.getValue());
+        project.setName(name);
+        project.setDescription(
+                descriptionField.getValue().trim()
+        );
+        project.setVisible(visibleField.getValue());
+        project.setFeatured(featuredField.getValue());
 
         if (imageMarkedForRemoval) {
             project.clearImage();
@@ -550,20 +548,20 @@ project.setFeatured(featuredField.getValue());
             );
         }
         project.setImageHeight(imageHeightField.getValue());
-        project.setImagePosition(imagePositionField.getValue());       
-         
+        project.setImagePosition(imagePositionField.getValue());
+
         Project saved = repository.saveAndFlush(project);
 
         if (!repository.existsById(saved.getId())) {
-        showError("The project could not be verified in the database.");
-        return;
+            showError("The project could not be verified in the database.");
+            return;
         }
 
         refreshGrid();
         projectGrid.select(saved);
 
-        Notification success =
-                Notification.show("Project saved.");
+        Notification success
+                = Notification.show("Project saved.");
         success.addThemeVariants(
                 NotificationVariant.LUMO_SUCCESS
         );
@@ -580,71 +578,71 @@ project.setFeatured(featuredField.getValue());
 
         imageStatus.setText(
                 "The picture will be removed when "
-                        + "you save the project."
+                + "you save the project."
         );
         removeImageButton.setEnabled(false);
-        }
-
-      private void confirmDelete(Project project) {
-    if (project == null) {
-        return;
     }
 
-    ConfirmDialog dialog = new ConfirmDialog();
-    dialog.setHeader("Delete project?");
-    dialog.setText(
-            "This permanently deletes “"
-                    + project.getName()
-                    + "” and its stored picture."
-    );
-    dialog.setCancelable(true);
-    dialog.setCancelText("Cancel");
-    dialog.setConfirmText("Delete");
-    dialog.setConfirmButtonTheme("error primary");
-
-    dialog.addConfirmListener(event -> {
-        repository.deleteById(project.getId());
-        repository.flush();
-
-        clearEditor();
-        refreshGrid();
-
-        Notification.show("Project permanently deleted.");
-    });
-
-    dialog.open();
-}
-
-        private void refreshGrid() {
-    List<Project> projects = getProjectsInDisplayOrder();
-
-    projectGrid.setItems(projects);
-
-    databaseStatus.setText(
-            projects.size() == 1
-                    ? "1 project stored in the database."
-                    : projects.size()
-                            + " projects stored in the database."
-    );
-}
-
-        private void resetPendingImage() {
-                pendingImageData = null;
-                pendingImageFileName = null;
-                pendingImageContentType = null;
-                imageMarkedForRemoval = false;
-                imageUpload.clearFileList();
+    private void confirmDelete(Project project) {
+        if (project == null) {
+            return;
         }
 
-        private void updateImagePreview(
-                byte[] bytes,
-                String contentType,
-                String fileName
-        ) {
-        String resourceName =
-                safeFileName(valueOrEmpty(fileName))
-                        + "-"
-                        + UUID.randomUUID();
+        ConfirmDialog dialog = new ConfirmDialog();
+        dialog.setHeader("Delete project?");
+        dialog.setText(
+                "This permanently deletes “"
+                + project.getName()
+                + "” and its stored picture."
+        );
+        dialog.setCancelable(true);
+        dialog.setCancelText("Cancel");
+        dialog.setConfirmText("Delete");
+        dialog.setConfirmButtonTheme("error primary");
+
+        dialog.addConfirmListener(event -> {
+            repository.deleteById(project.getId());
+            repository.flush();
+
+            clearEditor();
+            refreshGrid();
+
+            Notification.show("Project permanently deleted.");
+        });
+
+        dialog.open();
+    }
+
+    private void refreshGrid() {
+        List<Project> projects = getProjectsInDisplayOrder();
+
+        projectGrid.setItems(projects);
+
+        databaseStatus.setText(
+                projects.size() == 1
+                ? "1 project stored in the database."
+                : projects.size()
+                + " projects stored in the database."
+        );
+    }
+
+    private void resetPendingImage() {
+        pendingImageData = null;
+        pendingImageFileName = null;
+        pendingImageContentType = null;
+        imageMarkedForRemoval = false;
+        imageUpload.clearFileList();
+    }
+
+    private void updateImagePreview(
+            byte[] bytes,
+            String contentType,
+            String fileName
+    ) {
+        String resourceName
+                = safeFileName(valueOrEmpty(fileName))
+                + "-"
+                + UUID.randomUUID();
 
         StreamResource resource = new StreamResource(
                 resourceName,
@@ -656,14 +654,14 @@ project.setFeatured(featuredField.getValue());
         imagePreview.setAlt("Project picture preview");
         imagePreview.setVisible(true);
         removeImageButton.setEnabled(true);
-        }
+    }
 
-        private void hideImagePreview() {
-                imagePreview.setVisible(false);
-                imagePreview.setSrc("");
-        }
+    private void hideImagePreview() {
+        imagePreview.setVisible(false);
+        imagePreview.setSrc("");
+    }
 
-        private void showError(String message) {
+    private void showError(String message) {
         Notification failure = Notification.show(
                 message == null
                         ? "The image could not be uploaded."
@@ -672,9 +670,9 @@ project.setFeatured(featuredField.getValue());
         failure.addThemeVariants(
                 NotificationVariant.LUMO_ERROR
         );
-        }
+    }
 
-        private static String safeFileName(String fileName) {
+    private static String safeFileName(String fileName) {
         String safe = fileName == null
                 ? "project-image"
                 : fileName.replaceAll(
@@ -683,15 +681,15 @@ project.setFeatured(featuredField.getValue());
                 );
 
         if (safe.isBlank()) {
-                safe = "project-image";
+            safe = "project-image";
         }
 
         return safe.length() > 240
                 ? safe.substring(safe.length() - 240)
                 : safe;
-        }
+    }
 
-        private static String valueOrEmpty(String value) {
+    private static String valueOrEmpty(String value) {
         return value == null ? "" : value;
-        }
+    }
 }

@@ -34,9 +34,9 @@ import com.vaadin.flow.server.auth.AnonymousAllowed;
 import jakarta.mail.MessagingException;
 
 /**
- * "Contact" sub-page: a map + contact info panel are always visible.
- * The "Get a Quote" button opens a Dialog containing the actual message
- * form, sent via MailService. All labels/messages are translated.
+ * "Contact" sub-page: a map + contact info panel are always visible. The "Get a
+ * Quote" button opens a Dialog containing the actual message form, sent via
+ * MailService. All labels/messages are translated.
  */
 @Route(value = "contact", layout = MainLayout.class)
 @AnonymousAllowed
@@ -95,7 +95,7 @@ public class ContactView extends VerticalLayout implements HasDynamicTitle {
         layout.setWidthFull();
         return layout;
     }
-    
+
     @Override
     public String getPageTitle() {
         return getTranslation("page-title.contact");
@@ -130,8 +130,8 @@ public class ContactView extends VerticalLayout implements HasDynamicTitle {
             uploadedFileNames.add(event.getFileName());
             uploadedMimeTypes.put(event.getFileName(), event.getMIMEType());
         });
-        upload.addFileRejectedListener(event ->
-                Notification.show("File rejected: " + event.getErrorMessage()));
+        upload.addFileRejectedListener(event
+                -> Notification.show("File rejected: " + event.getErrorMessage()));
 
         Button submitButton = new Button(getTranslation("quote.send"));
         submitButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
@@ -183,7 +183,7 @@ public class ContactView extends VerticalLayout implements HasDynamicTitle {
     }
 
     private boolean validateForm(TextField firstNameField, TextField lastNameField,
-                                  EmailField emailField, TextArea messageField) {
+            EmailField emailField, TextArea messageField) {
         boolean valid = true;
 
         if (firstNameField.isEmpty()) {
@@ -222,10 +222,10 @@ public class ContactView extends VerticalLayout implements HasDynamicTitle {
         return valid;
     }
 
-   /**
-     * Upload button/drop-area wording, pulled from the same translation
-     * files as the rest of the page - so it follows the language toggle
-     * automatically instead of staying stuck in English.
+    /**
+     * Upload button/drop-area wording, pulled from the same translation files
+     * as the rest of the page - so it follows the language toggle automatically
+     * instead of staying stuck in English.
      */
     private UploadI18N buildUploadI18n() {
         UploadI18N i18n = new UploadI18N();

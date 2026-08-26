@@ -3,7 +3,9 @@ package com.example.constructionsite;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 
-/** Validates uploaded bytes instead of trusting the browser MIME type. */
+/**
+ * Validates uploaded bytes instead of trusting the browser MIME type.
+ */
 final class ProjectImageValidator {
 
     private static final int MAX_IMAGE_BYTES = 5 * 1024 * 1024;
@@ -26,15 +28,15 @@ final class ProjectImageValidator {
 
         if (startsWith(
                 data,
-                new int[] {
-                        0x89, 0x50, 0x4E, 0x47,
-                        0x0D, 0x0A, 0x1A, 0x0A
+                new int[]{
+                    0x89, 0x50, 0x4E, 0x47,
+                    0x0D, 0x0A, 0x1A, 0x0A
                 }
         )) {
             return "image/png";
         }
 
-        if (startsWith(data, new int[] {0xFF, 0xD8, 0xFF})) {
+        if (startsWith(data, new int[]{0xFF, 0xD8, 0xFF})) {
             return "image/jpeg";
         }
 

@@ -13,9 +13,9 @@ import jakarta.mail.internet.MimeMessage;
 
 /**
  * Sends the contact form as an email. The recipient address comes from
- * application.properties ("contact.recipient-email") - that single
- * property is the "routing": change it there to redirect where every
- * submission goes, no code changes needed.
+ * application.properties ("contact.recipient-email") - that single property is
+ * the "routing": change it there to redirect where every submission goes, no
+ * code changes needed.
  */
 @Service
 public class MailService {
@@ -30,7 +30,7 @@ public class MailService {
     }
 
     public void sendContactMessage(String senderName, String senderEmail, String message,
-                                    List<UploadedAttachment> attachments) throws MessagingException {
+            List<UploadedAttachment> attachments) throws MessagingException {
 
         MimeMessage mimeMessage = mailSender.createMimeMessage();
         // "true" enables multipart mode, required for attachments
@@ -51,6 +51,10 @@ public class MailService {
         mailSender.send(mimeMessage);
     }
 
-    /** One uploaded picture, held in memory until the email is sent. */
-    public record UploadedAttachment(String fileName, String mimeType, byte[] data) {}
+    /**
+     * One uploaded picture, held in memory until the email is sent.
+     */
+    public record UploadedAttachment(String fileName, String mimeType, byte[] data) {
+
+    }
 }

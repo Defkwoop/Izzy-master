@@ -13,12 +13,12 @@ import com.vaadin.flow.router.Route;
 import com.vaadin.flow.server.auth.AnonymousAllowed;
 
 /**
- * Landing page: hero (background photo + 2 call-to-action buttons),
- * then a Featured Projects section, then a Trusted Partners section.
+ * Landing page: hero (background photo + 2 call-to-action buttons), then a
+ * Featured Projects section, then a Trusted Partners section.
  *
- * Note: Project names/descriptions come from the database as entered,
- * so they are not automatically translated - only the surrounding page
- * text (headings, buttons, etc.) switches language.
+ * Note: Project names/descriptions come from the database as entered, so they
+ * are not automatically translated - only the surrounding page text (headings,
+ * buttons, etc.) switches language.
  */
 @Route(value = "", layout = MainLayout.class)
 @AnonymousAllowed
@@ -42,13 +42,13 @@ public class WelcomeView extends VerticalLayout implements HasDynamicTitle {
         hero.setJustifyContentMode(JustifyContentMode.CENTER);
         hero.addClassName("welcome-view");
         hero.getStyle().set(
-        "background-image",
-        "url('/images/PozadinaV3.png')"
-            );
+                "background-image",
+                "url('/images/PozadinaV3.png')"
+        );
 
         Image logo = new Image(
-        "/images/IzzyW2.png",
-        "Izzy Gradnja Novak Logo");
+                "/images/IzzyW2.png",
+                "Izzy Gradnja Novak Logo");
         logo.setWidth("220px");
         logo.addClassName("welcome-logo");
 
@@ -104,7 +104,7 @@ public class WelcomeView extends VerticalLayout implements HasDynamicTitle {
         badge.addClassName("partner-logo");
         return badge;
     }
-        */
+     */
     @Override
     public String getPageTitle() {
         return getTranslation("page-title.welcome");

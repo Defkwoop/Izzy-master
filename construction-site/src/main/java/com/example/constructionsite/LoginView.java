@@ -35,7 +35,7 @@ public class LoginView extends VerticalLayout
                 new H1("Administrator sign in"),
                 new Paragraph(
                         "Sign in to manage the projects and pictures "
-                                + "shown on the website."
+                        + "shown on the website."
                 ),
                 loginForm
         );

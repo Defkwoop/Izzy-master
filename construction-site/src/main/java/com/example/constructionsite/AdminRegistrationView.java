@@ -53,8 +53,8 @@ public class AdminRegistrationView extends VerticalLayout
         password.setMinLength(3);
         password.setHelperText("At least 3 characters");
 
-        PasswordField confirmPassword =
-                new PasswordField("Confirm password");
+        PasswordField confirmPassword
+                = new PasswordField("Confirm password");
         confirmPassword.setRequired(true);
 
         Button register = new Button(
@@ -83,19 +83,17 @@ public class AdminRegistrationView extends VerticalLayout
                         );
 
                         UI.getCurrent().navigate(LoginView.class);
-                    } catch (
-                            IllegalArgumentException |
-                            IllegalStateException exception
-                    ) {
-                        Notification failure =
-                                Notification.show(exception.getMessage());
+                    } catch (IllegalArgumentException
+                    | IllegalStateException exception) {
+                        Notification failure
+                        = Notification.show(exception.getMessage());
                         failure.addThemeVariants(
                                 NotificationVariant.LUMO_ERROR
                         );
                     } catch (DataAccessException exception) {
                         Notification failure = Notification.show(
                                 "Registration could not be completed. "
-                                        + "Refresh the page and try again."
+                                + "Refresh the page and try again."
                         );
                         failure.addThemeVariants(
                                 NotificationVariant.LUMO_ERROR
@@ -110,7 +108,7 @@ public class AdminRegistrationView extends VerticalLayout
                 new H1("Register the first administrator"),
                 new Paragraph(
                         "This setup page closes permanently after "
-                                + "the first account is created."
+                        + "the first account is created."
                 ),
                 username,
                 password,

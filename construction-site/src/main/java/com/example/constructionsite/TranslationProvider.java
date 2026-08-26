@@ -16,14 +16,14 @@ import org.springframework.stereotype.Component;
 import com.vaadin.flow.i18n.I18NProvider;
 
 /**
- * Supplies all UI text (via getTranslation("some.key") calls in the
- * views) from plain .properties files instead of hardcoded strings.
+ * Supplies all UI text (via getTranslation("some.key") calls in the views) from
+ * plain .properties files instead of hardcoded strings.
  *
- * - translations.properties           -> English (default/fallback)
- * - translations_hr.properties        -> Croatian
+ * - translations.properties -> English (default/fallback) -
+ * translations_hr.properties -> Croatian
  *
- * To add another language: create translations_XX.properties with the
- * same keys, and add its Locale to getProvidedLocales() below.
+ * To add another language: create translations_XX.properties with the same
+ * keys, and add its Locale to getProvidedLocales() below.
  */
 @Component
 public class TranslationProvider implements I18NProvider {
