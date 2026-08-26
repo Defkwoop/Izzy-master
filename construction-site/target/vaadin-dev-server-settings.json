@@ -1,0 +1,17 @@
+{
+  "frontendFolder": "M:/Izzy-master/construction-site/src/main/frontend",
+  "themeFolder": "themes",
+  "themeResourceFolder": "M:/Izzy-master/construction-site/src/main/frontend/generated/jar-resources",
+  "staticOutput": "M:/Izzy-master/construction-site/target/classes/META-INF/VAADIN/webapp/VAADIN/static",
+  "generatedFolder": "generated",
+  "statsOutput": "M:\\Izzy-master\\construction-site\\target\\classes\\META-INF\\VAADIN\\config",
+  "frontendBundleOutput": "M:\\Izzy-master\\construction-site\\target\\classes\\META-INF\\VAADIN\\webapp",
+  "devBundleOutput": "M:/Izzy-master/construction-site/target/dev-bundle/webapp",
+  "devBundleStatsOutput": "M:/Izzy-master/construction-site/target/dev-bundle/config",
+  "jarResourcesFolder": "M:/Izzy-master/construction-site/src/main/frontend/generated/jar-resources",
+  "themeName": "constructiontheme",
+  "clientServiceWorkerSource": "M:\\Izzy-master\\construction-site\\target\\sw.ts",
+  "pwaEnabled": false,
+  "offlineEnabled": false,
+  "offlinePath": "'offline.html'"
+}
