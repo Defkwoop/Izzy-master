@@ -3,10 +3,10 @@ package com.example.constructionsite;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
-
-import org.springframework.data.domain.Sort;
 
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
@@ -112,6 +112,12 @@ public class AdminView extends VerticalLayout {
             .setAutoWidth(true)
             .setFlexGrow(1);
 
+            projectGrid.addColumn(
+        project -> project.getDisplayOrder() + 1
+)
+        .setHeader("Order")
+                .setAutoWidth(true)
+                .setFlexGrow(0);
     projectGrid.addColumn(
             project -> project.isVisible() ? "Yes" : "No"
     )
@@ -134,6 +140,26 @@ public class AdminView extends VerticalLayout {
      * Buttons displayed beside every project.
      */
     projectGrid.addComponentColumn(project -> {
+        Button moveUpButton = new Button(
+        "↑",
+        event -> moveProject(project, -1)
+);
+moveUpButton.setAriaLabel("Move project up");
+moveUpButton.addThemeVariants(
+        ButtonVariant.LUMO_SMALL,
+        ButtonVariant.LUMO_TERTIARY
+);
+
+Button moveDownButton = new Button(
+        "↓",
+        event -> moveProject(project, 1)
+);
+moveDownButton.setAriaLabel("Move project down");
+moveDownButton.addThemeVariants(
+        ButtonVariant.LUMO_SMALL,
+        ButtonVariant.LUMO_TERTIARY
+);
+
         Button editButton = new Button(
                 "Edit",
                 event -> {
@@ -169,6 +195,8 @@ public class AdminView extends VerticalLayout {
         );
 
         HorizontalLayout actions = new HorizontalLayout(
+                moveUpButton,
+                moveDownButton,
                 editButton,
                 visibilityButton,
                 removeButton
@@ -333,6 +361,73 @@ public class AdminView extends VerticalLayout {
         }
     }
 
+    private void moveProject(Project project, int movement) {
+    List<Project> projects = getProjectsInDisplayOrder();
+
+    int currentIndex = -1;
+
+    for (int index = 0; index < projects.size(); index++) {
+        if (projects.get(index).getId().equals(project.getId())) {
+            currentIndex = index;
+            break;
+        }
+    }
+
+    if (currentIndex == -1) {
+        return;
+    }
+
+    int targetIndex = currentIndex + movement;
+
+    if (targetIndex < 0 || targetIndex >= projects.size()) {
+        return;
+    }
+
+    Collections.swap(projects, currentIndex, targetIndex);
+
+    for (int index = 0; index < projects.size(); index++) {
+        projects.get(index).setDisplayOrder(index);
+    }
+
+    repository.saveAllAndFlush(projects);
+    refreshGrid();
+
+    Notification success = Notification.show(
+            "Project order updated."
+    );
+    success.addThemeVariants(
+            NotificationVariant.LUMO_SUCCESS
+    );
+}
+
+private List<Project> getProjectsInDisplayOrder() {
+    List<Project> projects = repository.findAll();
+
+    projects.sort(
+            Comparator
+                    .comparingInt(Project::getDisplayOrder)
+                    .thenComparing(
+                            Project::getId,
+                            Comparator.nullsLast(Long::compareTo)
+                    )
+    );
+
+    boolean orderChanged = false;
+
+    for (int index = 0; index < projects.size(); index++) {
+        if (projects.get(index).getDisplayOrder() != index) {
+            projects.get(index).setDisplayOrder(index);
+            orderChanged = true;
+        }
+    }
+
+    if (orderChanged) {
+        return repository.saveAllAndFlush(projects);
+    }
+
+    return projects;
+}
+
     private void toggleVisibility(Project project) {
     project.setVisible(!project.isVisible());
     repository.saveAndFlush(project);
@@ -407,6 +502,8 @@ public class AdminView extends VerticalLayout {
     private void saveProject() {
         String name = nameField.getValue().trim();
 
+        
+
         if (name.isEmpty()) {
             nameField.setInvalid(true);
             nameField.setErrorMessage(
@@ -417,21 +514,31 @@ public class AdminView extends VerticalLayout {
 
         nameField.setInvalid(false);
 
-        Project project = selectedProject == null
-                ? new Project(
-                        name,
-                        descriptionField.getValue().trim(),
-                        visibleField.getValue(),
-                        featuredField.getValue()
-                )
-                : selectedProject;
+       Project project = selectedProject == null
+        ? new Project(
+                name,
+                descriptionField.getValue().trim(),
+                visibleField.getValue(),
+                featuredField.getValue()
+        )
+        : selectedProject;
 
-        project.setName(name);
-        project.setDescription(
-                descriptionField.getValue().trim()
-        );
-        project.setVisible(visibleField.getValue());
-        project.setFeatured(featuredField.getValue());
+/*
+ * New projects are placed at the end of the current list.
+ * Existing projects keep their current display order.
+ */
+if (selectedProject == null) {
+    project.setDisplayOrder(
+            Math.toIntExact(repository.count())
+    );
+}
+
+project.setName(name);
+project.setDescription(
+        descriptionField.getValue().trim()
+);
+project.setVisible(visibleField.getValue());
+project.setFeatured(featuredField.getValue());
 
         if (imageMarkedForRemoval) {
             project.clearImage();
@@ -509,9 +616,7 @@ public class AdminView extends VerticalLayout {
 }
 
         private void refreshGrid() {
-    List<Project> projects = repository.findAll(
-            Sort.by(Sort.Direction.ASC, "id")
-    );
+    List<Project> projects = getProjectsInDisplayOrder();
 
     projectGrid.setItems(projects);
 

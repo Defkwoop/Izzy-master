@@ -32,6 +32,9 @@ public class Project {
     @Column(nullable = false)
     private boolean featured = false;
 
+    @Column(name = "display_order")
+    private Integer displayOrder;
+
     /**
      * The optional card image is stored directly in PostgreSQL.
      */
@@ -62,6 +65,16 @@ public class Project {
             120,
             Math.min(480, requestedHeight)
         );
+    }
+
+    public int getDisplayOrder() {
+        return displayOrder == null
+            ? Integer.MAX_VALUE
+            : displayOrder;
+    }
+
+    public void setDisplayOrder(int displayOrder) {
+        this.displayOrder = Math.max(0, displayOrder);
     }
 
     public String getImagePosition() {

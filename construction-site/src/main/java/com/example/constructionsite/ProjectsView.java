@@ -40,7 +40,8 @@ public class ProjectsView extends VerticalLayout implements HasDynamicTitle {
         Div grid = new Div();
         grid.addClassName("project-grid");
 
-        List<Project> projects = projectRepository.findByVisibleTrueOrderByIdAsc();
+        List<Project> projects = projectRepository
+        .findByVisibleTrueOrderByDisplayOrderAscIdAsc();
         if (projects.isEmpty()) {
             grid.add(new Paragraph(getTranslation("projects.empty")));
         } else {

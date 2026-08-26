@@ -1,10 +1,7 @@
 package com.example.constructionsite;
 
-import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
-import org.springframework.context.annotation.Bean;
 
 import com.vaadin.flow.component.page.AppShellConfigurator;
 import com.vaadin.flow.component.page.Viewport;
@@ -45,6 +42,7 @@ public class Application implements AppShellConfigurator {
                 "32x32"
         );
     }
+    /* 
     @Bean
 @ConditionalOnProperty(
         name = "admin.reset",
@@ -61,5 +59,6 @@ CommandLineRunner resetAdministrator(
                         + "Open /admin/register."
         );
     };
-}
+} */
+
 }
