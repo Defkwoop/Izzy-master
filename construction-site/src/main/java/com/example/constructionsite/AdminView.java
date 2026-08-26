@@ -10,6 +10,7 @@ import org.springframework.data.domain.Sort;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.checkbox.Checkbox;
+import com.vaadin.flow.component.combobox.ComboBox;
 import com.vaadin.flow.component.confirmdialog.ConfirmDialog;
 import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.html.H1;
@@ -20,6 +21,7 @@ import com.vaadin.flow.component.notification.NotificationVariant;
 import com.vaadin.flow.component.orderedlayout.FlexComponent;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
+import com.vaadin.flow.component.textfield.IntegerField;
 import com.vaadin.flow.component.textfield.TextArea;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.component.upload.Upload;
@@ -93,9 +95,15 @@ public class AdminView extends VerticalLayout {
 
         clearEditor();
         refreshGrid();
-    }
+        }
 
-    private void configureGrid() {
+        private final IntegerField imageHeightField =
+                new IntegerField("Picture height");
+
+        private final ComboBox<String> imagePositionField =
+                new ComboBox<>("Picture position");
+
+        private void configureGrid() {
         projectGrid.addColumn(Project::getName)
                 .setHeader("Project")
                 .setAutoWidth(true)
@@ -121,6 +129,38 @@ public class AdminView extends VerticalLayout {
 
         projectGrid.setMinHeight("440px");
 
+        projectGrid.addComponentColumn(project -> {
+                Button editButton = new Button("Edit", event -> {
+                projectGrid.select(project);
+                editProject(project);
+                });
+
+        editButton.addThemeVariants(
+            ButtonVariant.LUMO_SMALL,
+            ButtonVariant.LUMO_PRIMARY
+        );
+
+        Button removeButton = new Button(
+            "Delete",
+            event -> confirmDelete(project)
+        );
+
+        removeButton.addThemeVariants(
+            ButtonVariant.LUMO_SMALL,
+            ButtonVariant.LUMO_ERROR,
+            ButtonVariant.LUMO_TERTIARY
+        );
+
+        return new HorizontalLayout(editButton, removeButton);
+})
+        .setHeader("Actions")
+        .setAutoWidth(true)
+        .setFlexGrow(0);
+
+        projectGrid.asSingleSelect()
+        .addValueChangeListener(
+                event -> editProject(event.getValue())
+        );
         projectGrid.asSingleSelect()
                 .addValueChangeListener(
                         event -> editProject(event.getValue())
@@ -149,6 +189,21 @@ public class AdminView extends VerticalLayout {
         imageUpload.setMaxFileSize(5 * 1024 * 1024);
         imageUpload.setWidthFull();
 
+        imageHeightField.setMin(120);
+        imageHeightField.setMax(480);
+        imageHeightField.setStep(10);
+        imageHeightField.setStepButtonsVisible(true);
+        imageHeightField.setSuffixComponent(new Paragraph("px"));
+
+        imagePositionField.setItems("top", "center", "bottom");
+        imagePositionField.setAllowCustomValue(false);
+
+        HorizontalLayout imageSettings = new HorizontalLayout(
+                imageHeightField,
+                imagePositionField
+        );
+                imageSettings.setWidthFull();
+
         imageUpload.addSucceededListener(
                 event -> receiveImage(event.getFileName())
         );
@@ -174,7 +229,8 @@ public class AdminView extends VerticalLayout {
                 new Button("Save project", event -> saveProject());
         saveButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
 
-        deleteButton.addClickListener(event -> confirmDelete());
+        deleteButton.addClickListener(
+        event -> confirmDelete(selectedProject));
         deleteButton.addThemeVariants(ButtonVariant.LUMO_ERROR);
 
         HorizontalLayout actions = new HorizontalLayout(
@@ -241,10 +297,14 @@ public class AdminView extends VerticalLayout {
     private void editProject(Project project) {
         selectedProject = project;
         resetPendingImage();
+        imageHeightField.setValue(project.getImageHeight());
+        imagePositionField.setValue(project.getImagePosition());
 
         if (project == null) {
-            clearEditor();
-            return;
+                clearEditor();
+                imageHeightField.setValue(220);
+                imagePositionField.setValue("center");
+                return;
         }
 
         nameField.setValue(valueOrEmpty(project.getName()));
@@ -326,7 +386,9 @@ public class AdminView extends VerticalLayout {
                     pendingImageData
             );
         }
-
+        project.setImageHeight(imageHeightField.getValue());
+        project.setImagePosition(imagePositionField.getValue());       
+         
         Project saved = repository.save(project);
 
         refreshGrid();
@@ -353,55 +415,56 @@ public class AdminView extends VerticalLayout {
                         + "you save the project."
         );
         removeImageButton.setEnabled(false);
-    }
+        }
 
-    private void confirmDelete() {
-        if (selectedProject == null) {
-            return;
+        private void confirmDelete(Project project) {
+                if (project == null) {
+        return;
         }
 
         ConfirmDialog dialog = new ConfirmDialog();
-        dialog.setHeader("Delete project?");
-        dialog.setText(
-                "This permanently deletes “"
-                        + selectedProject.getName()
-                        + "” and its stored picture from PostgreSQL."
+                dialog.setHeader("Delete project?");
+                dialog.setText(
+                        "This permanently deletes “"
+                        + project.getName()
+                        + "” and its stored picture."
         );
         dialog.setCancelable(true);
+        dialog.setCancelText("Cancel");
         dialog.setConfirmText("Delete");
         dialog.setConfirmButtonTheme("error primary");
 
         dialog.addConfirmListener(event -> {
-            repository.delete(selectedProject);
-            clearEditor();
-            refreshGrid();
-            Notification.show("Project deleted.");
+                repository.deleteById(project.getId());
+                clearEditor();
+                refreshGrid();
+                Notification.show("Project deleted.");
         });
 
         dialog.open();
-    }
+        }
 
-    private void refreshGrid() {
+        private void refreshGrid() {
         projectGrid.setItems(
                 repository.findAll(
                         Sort.by(Sort.Direction.ASC, "id")
                 )
         );
-    }
+        }
 
-    private void resetPendingImage() {
-        pendingImageData = null;
-        pendingImageFileName = null;
-        pendingImageContentType = null;
-        imageMarkedForRemoval = false;
-        imageUpload.clearFileList();
-    }
+        private void resetPendingImage() {
+                pendingImageData = null;
+                pendingImageFileName = null;
+                pendingImageContentType = null;
+                imageMarkedForRemoval = false;
+                imageUpload.clearFileList();
+        }
 
-    private void updateImagePreview(
-            byte[] bytes,
-            String contentType,
-            String fileName
-    ) {
+        private void updateImagePreview(
+                byte[] bytes,
+                String contentType,
+                String fileName
+        ) {
         String resourceName =
                 safeFileName(valueOrEmpty(fileName))
                         + "-"
@@ -417,14 +480,14 @@ public class AdminView extends VerticalLayout {
         imagePreview.setAlt("Project picture preview");
         imagePreview.setVisible(true);
         removeImageButton.setEnabled(true);
-    }
+        }
 
-    private void hideImagePreview() {
-        imagePreview.setVisible(false);
-        imagePreview.setSrc("");
-    }
+        private void hideImagePreview() {
+                imagePreview.setVisible(false);
+                imagePreview.setSrc("");
+        }
 
-    private void showError(String message) {
+        private void showError(String message) {
         Notification failure = Notification.show(
                 message == null
                         ? "The image could not be uploaded."
@@ -433,9 +496,9 @@ public class AdminView extends VerticalLayout {
         failure.addThemeVariants(
                 NotificationVariant.LUMO_ERROR
         );
-    }
+        }
 
-    private static String safeFileName(String fileName) {
+        private static String safeFileName(String fileName) {
         String safe = fileName == null
                 ? "project-image"
                 : fileName.replaceAll(
@@ -444,15 +507,15 @@ public class AdminView extends VerticalLayout {
                 );
 
         if (safe.isBlank()) {
-            safe = "project-image";
+                safe = "project-image";
         }
 
         return safe.length() > 240
                 ? safe.substring(safe.length() - 240)
                 : safe;
-    }
+        }
 
-    private static String valueOrEmpty(String value) {
+        private static String valueOrEmpty(String value) {
         return value == null ? "" : value;
-    }
+        }
 }

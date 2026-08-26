@@ -44,6 +44,41 @@ public class Project {
     @Column(name = "image_data", columnDefinition = "bytea")
     private byte[] imageData;
 
+    @Column(name = "image_height")
+        private Integer imageHeight;
+
+    @Column(name = "image_position", length = 20)
+        private String imagePosition;
+
+        public int getImageHeight() {
+        return imageHeight == null ? 220 : imageHeight;
+    }
+
+    public void setImageHeight(Integer imageHeight) {
+    int requestedHeight =
+            imageHeight == null ? 220 : imageHeight;
+
+        this.imageHeight = Math.max(
+            120,
+            Math.min(480, requestedHeight)
+        );
+    }
+
+    public String getImagePosition() {
+        return imagePosition == null || imagePosition.isBlank()
+            ? "center"
+            : imagePosition;
+    }
+
+    public void setImagePosition(String imagePosition) {
+        if ("top".equals(imagePosition)
+            || "bottom".equals(imagePosition)) {
+        this.imagePosition = imagePosition;
+        } else {
+        this.imagePosition = "center";
+        }
+    }
+
     protected Project() {
         // required by JPA
     }

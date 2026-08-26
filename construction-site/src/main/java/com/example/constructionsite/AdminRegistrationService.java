@@ -45,9 +45,9 @@ public class AdminRegistrationService {
             );
         }
 
-        if (password == null || password.length() < 12) {
+        if (password == null || password.length() < 3) {
             throw new IllegalArgumentException(
-                    "Password must contain at least 12 characters."
+                    "Password must contain at least 3 characters."
             );
         }
 

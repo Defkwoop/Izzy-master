@@ -50,8 +50,8 @@ public class AdminRegistrationView extends VerticalLayout
 
         PasswordField password = new PasswordField("Password");
         password.setRequired(true);
-        password.setMinLength(12);
-        password.setHelperText("At least 12 characters");
+        password.setMinLength(3);
+        password.setHelperText("At least 3 characters");
 
         PasswordField confirmPassword =
                 new PasswordField("Confirm password");

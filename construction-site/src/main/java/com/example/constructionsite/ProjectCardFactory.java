@@ -13,7 +13,7 @@ final class ProjectCardFactory {
 
     private ProjectCardFactory() {
     }
-
+    
     static VerticalLayout create(Project project) {
         VerticalLayout card = new VerticalLayout();
         card.addClassName("project-card");
@@ -39,7 +39,15 @@ final class ProjectCardFactory {
                     project.getName()
             );
             image.addClassName("project-card-image");
-            card.add(image);
+            image.getStyle().set(
+        "height",
+        project.getImageHeight() + "px"
+        );
+        image.getStyle().set(
+                "object-position",
+                project.getImagePosition()
+        );
+                card.add(image);
         }
 
         card.add(
@@ -49,4 +57,5 @@ final class ProjectCardFactory {
 
         return card;
     }
+    
 }
