@@ -181,11 +181,11 @@ html {
 
 .admin-view {
   width: 100%;
-  max-width: 1280px;
+  max-width: 1600px;
   margin: 0 auto;
-  padding: 2em;
+  padding: clamp(1em, 2vw, 2.5em);
   box-sizing: border-box;
-  align-items: center;
+  align-items: stretch;
 }
 
 .admin-view > h1,
@@ -196,13 +196,25 @@ html {
 
 .admin-workspace {
   width: 100%;
-  max-width: 1200px;
-  margin: 0 auto;
-  gap: 2em;
+  min-width: 0;
+  gap: clamp(1em, 2vw, 2em);
+  align-items: stretch;
+}
+
+.admin-project-grid {
+  flex: 3 1 720px;
+  min-width: 0;
+  width: 100%;
+  height: clamp(480px, 68vh, 800px);
+  border-radius: 8px;
+  overflow: hidden;
 }
 
 .admin-editor {
+  flex: 1 1 380px;
+  width: 100%;
   min-width: 340px;
+  max-width: 520px;
   padding: 1.25em !important;
   border: 1px solid #e5e7eb;
   border-radius: 8px;
@@ -376,18 +388,30 @@ html {
 
 /* ---------- Responsive / mobile-friendly rules ---------- */
 
+@media (max-width: 1100px) {
+  .admin-workspace {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .admin-project-grid {
+    flex: none;
+    width: 100%;
+    height: clamp(440px, 62vh, 650px);
+  }
+
+  .admin-editor {
+    flex: none;
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+  }
+}
+
 @media (max-width: 900px) {
   .welcome-content {
     max-width: 90%;
     padding: 2em;
-  }
-
-  .admin-workspace {
-    flex-direction: column;
-  }
-
-  .admin-editor {
-    min-width: 0;
   }
 
   .project-grid {

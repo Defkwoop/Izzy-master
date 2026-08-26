@@ -189,18 +189,23 @@ public class AdminView extends VerticalLayout {
         column -> column.setResizable(true)
         );
 
-    /*
+        /*
      * Clicking anywhere else on a row also opens that project
      * in the editor.
      */
-    projectGrid.asSingleSelect()
-            .addValueChangeListener(
-                    event -> editProject(event.getValue())
-            );
-}
-    private final Paragraph databaseStatus = new Paragraph();
+        projectGrid.asSingleSelect()
+        .addValueChangeListener(event -> {
+                Project project = event.getValue();
 
-    private VerticalLayout buildEditor() {
+                if (project != null) {
+                editProject(project);
+                }
+        });
+        }
+
+        private final Paragraph databaseStatus = new Paragraph();
+
+        private VerticalLayout buildEditor() {
         nameField.setRequired(true);
         nameField.setMaxLength(255);
         nameField.setWidthFull();
@@ -344,18 +349,13 @@ public class AdminView extends VerticalLayout {
     );
 }
 
-    private void editProject(Project project) {
+        private void editProject(Project project) {
+                if (project == null) {
+                return;
+                }
+
         selectedProject = project;
         resetPendingImage();
-        imageHeightField.setValue(project.getImageHeight());
-        imagePositionField.setValue(project.getImagePosition());
-
-        if (project == null) {
-                clearEditor();
-                imageHeightField.setValue(220);
-                imagePositionField.setValue("center");
-                return;
-        }
 
         nameField.setValue(valueOrEmpty(project.getName()));
         descriptionField.setValue(
@@ -363,26 +363,32 @@ public class AdminView extends VerticalLayout {
         );
         visibleField.setValue(project.isVisible());
         featuredField.setValue(project.isFeatured());
+
+        imageHeightField.setValue(project.getImageHeight());
+        imagePositionField.setValue(project.getImagePosition());
+
         deleteButton.setEnabled(true);
 
         if (project.hasImage()) {
-            updateImagePreview(
-                    project.getImageData(),
-                    project.getImageContentType(),
-                    project.getImageFileName()
-            );
+        updateImagePreview(
+                project.getImageData(),
+                project.getImageContentType(),
+                project.getImageFileName()
+                );
 
-            imageStatus.setText(
-                    "Current picture: "
-                            + valueOrEmpty(project.getImageFileName())
-            );
-            removeImageButton.setEnabled(true);
+                imageStatus.setText(
+                "Current picture: "
+                        + valueOrEmpty(project.getImageFileName())
+                );
+                removeImageButton.setEnabled(true);
         } else {
-            hideImagePreview();
-            imageStatus.setText("This project has no picture.");
-            removeImageButton.setEnabled(false);
+                hideImagePreview();
+                imageStatus.setText(
+                "This project has no picture."
+                );
+                removeImageButton.setEnabled(false);
+                }
         }
-    }
 
     private void clearEditor() {
         selectedProject = null;
