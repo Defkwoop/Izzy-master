@@ -147,12 +147,13 @@ html {
   margin: 1.5em 0;
   overflow: hidden;
 }
-.project-card-image {
+/*.project-card-image {
   width: calc(100% + 2.4em);
   height: 180px;
   object-fit: cover;
   margin: -1.2em -1.2em 0.5em;
 }
+  */
 
 /* ---------- Secured project administration ---------- */
 .admin-auth-view {

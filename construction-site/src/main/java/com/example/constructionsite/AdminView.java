@@ -3,6 +3,7 @@ package com.example.constructionsite;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.List;
 import java.util.UUID;
 
 import org.springframework.data.domain.Sort;
@@ -90,7 +91,7 @@ public class AdminView extends VerticalLayout {
         workspace.setAlignItems(FlexComponent.Alignment.START);
         workspace.setFlexGrow(2, projectGrid);
         workspace.setFlexGrow(1, editor);
-
+        add(databaseStatus);
         add(workspace);
 
         clearEditor();
@@ -104,68 +105,94 @@ public class AdminView extends VerticalLayout {
                 new ComboBox<>("Picture position");
 
         private void configureGrid() {
-        projectGrid.addColumn(Project::getName)
-                .setHeader("Project")
-                .setAutoWidth(true)
-                .setFlexGrow(1);
+    projectGrid.addColumn(Project::getName)
+            .setHeader("Project")
+            .setAutoWidth(true)
+            .setFlexGrow(1);
 
-        projectGrid.addColumn(
-                        project -> project.isVisible() ? "Yes" : "No"
-                )
-                .setHeader("Visible")
-                .setAutoWidth(true);
+    projectGrid.addColumn(
+            project -> project.isVisible() ? "Yes" : "No"
+    )
+            .setHeader("Visible")
+            .setAutoWidth(true);
 
-        projectGrid.addColumn(
-                        project -> project.isFeatured() ? "Yes" : "No"
-                )
-                .setHeader("Featured")
-                .setAutoWidth(true);
+    projectGrid.addColumn(
+            project -> project.isFeatured() ? "Yes" : "No"
+    )
+            .setHeader("Featured")
+            .setAutoWidth(true);
 
-        projectGrid.addColumn(
-                        project -> project.hasImage() ? "Yes" : "No"
-                )
-                .setHeader("Picture")
-                .setAutoWidth(true);
+    projectGrid.addColumn(
+            project -> project.hasImage() ? "Yes" : "No"
+    )
+            .setHeader("Picture")
+            .setAutoWidth(true);
 
-        projectGrid.setMinHeight("440px");
-
-        projectGrid.addComponentColumn(project -> {
-                Button editButton = new Button("Edit", event -> {
-                projectGrid.select(project);
-                editProject(project);
-                });
+    /*
+     * Buttons displayed beside every project.
+     */
+    projectGrid.addComponentColumn(project -> {
+        Button editButton = new Button(
+                "Edit",
+                event -> {
+                    projectGrid.select(project);
+                    editProject(project);
+                }
+        );
 
         editButton.addThemeVariants(
-            ButtonVariant.LUMO_SMALL,
-            ButtonVariant.LUMO_PRIMARY
+                ButtonVariant.LUMO_SMALL,
+                ButtonVariant.LUMO_PRIMARY
+        );
+
+        Button visibilityButton = new Button(
+                project.isVisible() ? "Hide" : "Show",
+                event -> toggleVisibility(project)
+        );
+
+        visibilityButton.addThemeVariants(
+                ButtonVariant.LUMO_SMALL,
+                ButtonVariant.LUMO_TERTIARY
         );
 
         Button removeButton = new Button(
-            "Delete",
-            event -> confirmDelete(project)
+                "Delete",
+                event -> confirmDelete(project)
         );
 
         removeButton.addThemeVariants(
-            ButtonVariant.LUMO_SMALL,
-            ButtonVariant.LUMO_ERROR,
-            ButtonVariant.LUMO_TERTIARY
+                ButtonVariant.LUMO_SMALL,
+                ButtonVariant.LUMO_ERROR,
+                ButtonVariant.LUMO_TERTIARY
         );
 
-        return new HorizontalLayout(editButton, removeButton);
-})
-        .setHeader("Actions")
-        .setAutoWidth(true)
-        .setFlexGrow(0);
-
-        projectGrid.asSingleSelect()
-        .addValueChangeListener(
-                event -> editProject(event.getValue())
+        HorizontalLayout actions = new HorizontalLayout(
+                editButton,
+                visibilityButton,
+                removeButton
         );
-        projectGrid.asSingleSelect()
-                .addValueChangeListener(
-                        event -> editProject(event.getValue())
-                );
-    }
+        actions.setSpacing(true);
+        actions.getStyle().set("flex-wrap", "wrap");
+
+        return actions;
+    })
+            .setHeader("Actions")
+            .setAutoWidth(true)
+            .setFlexGrow(0);
+
+    projectGrid.setWidthFull();
+    projectGrid.setMinHeight("440px");
+
+    /*
+     * Clicking anywhere else on a row also opens that project
+     * in the editor.
+     */
+    projectGrid.asSingleSelect()
+            .addValueChangeListener(
+                    event -> editProject(event.getValue())
+            );
+}
+    private final Paragraph databaseStatus = new Paragraph();
 
     private VerticalLayout buildEditor() {
         nameField.setRequired(true);
@@ -230,7 +257,8 @@ public class AdminView extends VerticalLayout {
         saveButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
 
         deleteButton.addClickListener(
-        event -> confirmDelete(selectedProject));
+        event -> confirmDelete(selectedProject)
+        );
         deleteButton.addThemeVariants(ButtonVariant.LUMO_ERROR);
 
         HorizontalLayout actions = new HorizontalLayout(
@@ -293,6 +321,22 @@ public class AdminView extends VerticalLayout {
             showError(exception.getMessage());
         }
     }
+
+    private void toggleVisibility(Project project) {
+    project.setVisible(!project.isVisible());
+    repository.saveAndFlush(project);
+
+    refreshGrid();
+
+    Notification notification = Notification.show(
+            project.isVisible()
+                    ? "Project is now visible on the website."
+                    : "Project has been hidden from the website."
+    );
+    notification.addThemeVariants(
+            NotificationVariant.LUMO_SUCCESS
+    );
+}
 
     private void editProject(Project project) {
         selectedProject = project;
@@ -389,7 +433,12 @@ public class AdminView extends VerticalLayout {
         project.setImageHeight(imageHeightField.getValue());
         project.setImagePosition(imagePositionField.getValue());       
          
-        Project saved = repository.save(project);
+        Project saved = repository.saveAndFlush(project);
+
+        if (!repository.existsById(saved.getId())) {
+        showError("The project could not be verified in the database.");
+        return;
+        }
 
         refreshGrid();
         projectGrid.select(saved);
@@ -417,40 +466,50 @@ public class AdminView extends VerticalLayout {
         removeImageButton.setEnabled(false);
         }
 
-        private void confirmDelete(Project project) {
-                if (project == null) {
+      private void confirmDelete(Project project) {
+    if (project == null) {
         return;
-        }
+    }
 
-        ConfirmDialog dialog = new ConfirmDialog();
-                dialog.setHeader("Delete project?");
-                dialog.setText(
-                        "This permanently deletes “"
-                        + project.getName()
-                        + "” and its stored picture."
-        );
-        dialog.setCancelable(true);
-        dialog.setCancelText("Cancel");
-        dialog.setConfirmText("Delete");
-        dialog.setConfirmButtonTheme("error primary");
+    ConfirmDialog dialog = new ConfirmDialog();
+    dialog.setHeader("Delete project?");
+    dialog.setText(
+            "This permanently deletes “"
+                    + project.getName()
+                    + "” and its stored picture."
+    );
+    dialog.setCancelable(true);
+    dialog.setCancelText("Cancel");
+    dialog.setConfirmText("Delete");
+    dialog.setConfirmButtonTheme("error primary");
 
-        dialog.addConfirmListener(event -> {
-                repository.deleteById(project.getId());
-                clearEditor();
-                refreshGrid();
-                Notification.show("Project deleted.");
-        });
+    dialog.addConfirmListener(event -> {
+        repository.deleteById(project.getId());
+        repository.flush();
 
-        dialog.open();
-        }
+        clearEditor();
+        refreshGrid();
+
+        Notification.show("Project permanently deleted.");
+    });
+
+    dialog.open();
+}
 
         private void refreshGrid() {
-        projectGrid.setItems(
-                repository.findAll(
-                        Sort.by(Sort.Direction.ASC, "id")
-                )
-        );
-        }
+    List<Project> projects = repository.findAll(
+            Sort.by(Sort.Direction.ASC, "id")
+    );
+
+    projectGrid.setItems(projects);
+
+    databaseStatus.setText(
+            projects.size() == 1
+                    ? "1 project stored in the database."
+                    : projects.size()
+                            + " projects stored in the database."
+    );
+}
 
         private void resetPendingImage() {
                 pendingImageData = null;
