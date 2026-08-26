@@ -1,16 +1,11 @@
 package com.example.constructionsite;
 
-import java.util.List;
-
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
-import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H1;
-import com.vaadin.flow.component.html.H2;
 import com.vaadin.flow.component.html.Image;
 import com.vaadin.flow.component.html.Paragraph;
-import com.vaadin.flow.component.orderedlayout.FlexLayout;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.router.HasDynamicTitle;
@@ -36,8 +31,8 @@ public class WelcomeView extends VerticalLayout implements HasDynamicTitle {
         addClassName("welcome-page");
 
         add(buildHero());
-        add(buildFeaturedProjects(projectRepository));
-        add(buildTrustedPartners());
+        //add(buildFeaturedProjects(projectRepository));
+        //add(buildTrustedPartners());
     }
 
     private VerticalLayout buildHero() {
@@ -82,36 +77,7 @@ public class WelcomeView extends VerticalLayout implements HasDynamicTitle {
         return hero;
     }
 
-    private VerticalLayout buildFeaturedProjects(ProjectRepository projectRepository) {
-        VerticalLayout section = new VerticalLayout();
-        section.addClassName("featured-projects");
-        section.setAlignItems(Alignment.CENTER);
-
-        section.add(new H2(getTranslation("featured.heading")));
-        section.add(new Paragraph(getTranslation("featured.subheading")));
-
-        FlexLayout cardContainer = new FlexLayout();
-        cardContainer.addClassName("project-cards");
-
-        List<Project> featured = projectRepository.findByFeaturedTrueAndVisibleTrueOrderByIdAsc();
-        if (featured.isEmpty()) {
-            cardContainer.add(new Paragraph(getTranslation("featured.empty")));
-        } else {
-            for (Project project : featured) {
-                cardContainer.add(ProjectCardFactory.create(project));
-            }
-        }
-        section.add(cardContainer);
-
-        Button viewAllButton = new Button(getTranslation("featured.view-all"));
-        viewAllButton.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
-        viewAllButton.addClickListener(e -> UI.getCurrent().navigate(ProjectsView.class));
-        section.add(viewAllButton);
-
-        return section;
-    }
-
-    private VerticalLayout buildTrustedPartners() {
+    /*private VerticalLayout buildTrustedPartners() {
         VerticalLayout section = new VerticalLayout();
         section.addClassName("trusted-partners");
         section.setAlignItems(Alignment.CENTER);
@@ -125,10 +91,12 @@ public class WelcomeView extends VerticalLayout implements HasDynamicTitle {
                 partnerBadge("Partner Four")
         );
         logos.addClassName("partner-logos");
+    
 
         section.add(logos);
         return section;
     }
+        
 
     private Div partnerBadge(String label) {
         Div badge = new Div();
@@ -136,6 +104,7 @@ public class WelcomeView extends VerticalLayout implements HasDynamicTitle {
         badge.addClassName("partner-logo");
         return badge;
     }
+        */
     @Override
     public String getPageTitle() {
         return getTranslation("page-title.welcome");
