@@ -72,6 +72,8 @@ public class AdminView extends VerticalLayout {
         this.repository = repository;
 
         addClassName("admin-view");
+                setWidthFull();
+        setAlignItems(FlexComponent.Alignment.STRETCH);
 
         add(
                 new H1("Projects and pictures"),
@@ -89,7 +91,7 @@ public class AdminView extends VerticalLayout {
         workspace.addClassName("admin-workspace");
         workspace.setWidthFull();
         workspace.setAlignItems(FlexComponent.Alignment.START);
-        workspace.setFlexGrow(2, projectGrid);
+        workspace.setFlexGrow(3, projectGrid);
         workspace.setFlexGrow(1, editor);
         add(databaseStatus);
         add(workspace);
@@ -175,13 +177,17 @@ public class AdminView extends VerticalLayout {
         actions.getStyle().set("flex-wrap", "wrap");
 
         return actions;
-    })
-            .setHeader("Actions")
-            .setAutoWidth(true)
-            .setFlexGrow(0);
+        })
+        .setHeader("Actions")
+        .setAutoWidth(true)
+        .setFlexGrow(0);
 
-    projectGrid.setWidthFull();
-    projectGrid.setMinHeight("440px");
+        projectGrid.addClassName("admin-project-grid");
+        projectGrid.setWidthFull();
+
+        projectGrid.getColumns().forEach(
+        column -> column.setResizable(true)
+        );
 
     /*
      * Clicking anywhere else on a row also opens that project
