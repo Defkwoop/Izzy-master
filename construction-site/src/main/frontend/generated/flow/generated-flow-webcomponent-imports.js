@@ -37,6 +37,9 @@ import '@vaadin/vaadin-lumo-styles/vaadin-iconset.js';
 
 const loadOnDemand = (key) => {
   const pending = [];
+  if (key === 'b1afd9282eda9868def7180a2a9055002c401ca6b67303299545107b9b4bda7f') {
+    pending.push(import('./chunks/chunk-35e5c2530c40b822b2d448e5c32f937dc22fc82206c456eef437dbd33a0228dc.js'));
+  }
   if (key === 'c8e1a7f04cf5480fa819118f57e27c92591237a07d3622b3a410cbc42bf16d50') {
     pending.push(import('./chunks/chunk-ad47c92abc4218273c8e5898c429ee72a8b5876e4ab831dff70ee3e62d27bb29.js'));
   }
@@ -45,9 +48,6 @@ const loadOnDemand = (key) => {
   }
   if (key === '88219f9032c49ce5c8a48de2aaa7aae687ba7208be3025a44fbc6a8a4eb3a242') {
     pending.push(import('./chunks/chunk-4d4b57885b5f51a8906be74d09e4f7183da61cfdc27430918d9ed6056d515957.js'));
-  }
-  if (key === 'b1afd9282eda9868def7180a2a9055002c401ca6b67303299545107b9b4bda7f') {
-    pending.push(import('./chunks/chunk-35e5c2530c40b822b2d448e5c32f937dc22fc82206c456eef437dbd33a0228dc.js'));
   }
   return Promise.all(pending);
 }

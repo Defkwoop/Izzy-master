@@ -1,10 +1,12 @@
 package com.example.constructionsite;
 
-import com.vaadin.flow.component.page.AppShellConfigurator;
-import com.vaadin.flow.component.page.Viewport;
-import com.vaadin.flow.theme.Theme;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+
+import com.vaadin.flow.component.page.AppShellConfigurator;
+import com.vaadin.flow.component.page.Viewport;
+import com.vaadin.flow.server.AppShellSettings;
+import com.vaadin.flow.theme.Theme;
 
 /**
  * Entry point for the whole app.
@@ -22,10 +24,22 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
  */
 @SpringBootApplication
 @Theme("constructiontheme")
-@Viewport("width=device-width, minimum-scale=1, initial-scale=1, user-scalable=yes")
+@Viewport(
+        "width=device-width, minimum-scale=1, "
+                + "initial-scale=1, user-scalable=yes"
+)
 public class Application implements AppShellConfigurator {
 
     public static void main(String[] args) {
         SpringApplication.run(Application.class, args);
+    }
+
+    @Override
+    public void configurePage(AppShellSettings settings) {
+        settings.addFavIcon(
+                "icon",
+                "/images/IzzyW2.png",
+                "32x32"
+        );
     }
 }

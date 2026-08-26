@@ -46,8 +46,14 @@ public class WelcomeView extends VerticalLayout implements HasDynamicTitle {
         hero.setAlignItems(Alignment.CENTER);
         hero.setJustifyContentMode(JustifyContentMode.CENTER);
         hero.addClassName("welcome-view");
+        hero.getStyle().set(
+        "background-image",
+        "url('/images/PozadinaV3.png')"
+            );
 
-        Image logo = new Image("images/IzzyW2.png", "Izzy Gradnja Novak Logo");
+        Image logo = new Image(
+        "/images/IzzyW2.png",
+        "Izzy Gradnja Novak Logo");
         logo.setWidth("220px");
         logo.addClassName("welcome-logo");
 

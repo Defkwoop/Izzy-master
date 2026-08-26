@@ -23,7 +23,7 @@ public final class CompanyInfo {
     public static final String ADDRESS = ADDRESS_LINE_1 + ", " + ADDRESS_LINE_2;
     public static final String PHONE = "+385 98 135 1621";
     public static final String EMAIL = "info@izzygradnja.com";
-    public static final String HOURS = "Pon-Pet: 8:00 - 17:00";
+    public static final String HOURS = "8:00 - 17:00";
 
     public static final String FACEBOOK_URL = "https://facebook.com/";
     public static final String TWITTER_URL = "https://twitter.com/";

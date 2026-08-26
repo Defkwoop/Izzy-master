@@ -58,7 +58,9 @@ public class MainLayout extends VerticalLayout implements RouterLayout {
     }
 
     private HorizontalLayout buildHeader() {
-        Image logo = new Image("images/IzzyW2.png", "Izzy Gradnja Novak Logo");
+        Image logo = new Image(
+        "/images/IzzyW2.png",
+        "Izzy Gradnja Novak Logo");
         logo.setHeight("40px");
 
         H1 title = new H1(CompanyInfo.NAME);
@@ -123,20 +125,18 @@ public class MainLayout extends VerticalLayout implements RouterLayout {
 
     private VerticalLayout buildFooter() {
         Div hoursColumn = footerColumn(getTranslation("footer.hours-title"),
-                CompanyInfo.HOURS, getTranslation("footer.hours-weekend"));
+                getTranslation("footer.hours-days"), getTranslation("footer.hours-weekend"));
         Div locationColumn = footerColumn(getTranslation("footer.location-title"),
                 CompanyInfo.ADDRESS_LINE_1, CompanyInfo.ADDRESS_LINE_2);
         Div contactColumn = footerColumn(getTranslation("footer.contact-title"),
                 getTranslation("contact.phone") + ": " + CompanyInfo.PHONE,
                 getTranslation("contact.email") + ": " + CompanyInfo.EMAIL);
 
-        Paragraph copyright = new Paragraph(
-                "\u00A9 " + java.time.Year.now() + " " + CompanyInfo.LEGAL_NAME
-                        + ". " + getTranslation("footer.copyright"));
-        copyright.addClassName("footer-copyright");
-
-        Div copyrightColumn = new Div(copyright);
-        copyrightColumn.addClassName("footer-column");
+        Div copyrightColumn = footerColumn(
+            CompanyInfo.LEGAL_NAME,
+            "© " + java.time.Year.now()
+                + " — " + getTranslation("footer.copyright")
+        );
 
         HorizontalLayout columns = new HorizontalLayout(hoursColumn, locationColumn, contactColumn, copyrightColumn);
         columns.addClassName("footer-columns");

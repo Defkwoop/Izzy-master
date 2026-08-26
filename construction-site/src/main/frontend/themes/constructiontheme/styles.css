@@ -50,7 +50,7 @@ html {
 
 /* ---------- WelcomeView.java: hero ---------- */
 .welcome-view {
-  background-image: url("images/PozadinaV3.png");
+  /* background-image: url("/images/PozadinaV3.png"); */
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
@@ -365,13 +365,14 @@ html {
   .welcome-content {
     max-width: 90%;
     padding: 2em;
+  }
+
   .admin-workspace {
-  flex-direction: column;
-    }
+    flex-direction: column;
+  }
 
   .admin-editor {
     min-width: 0;
-    }
   }
 
   .project-grid {
