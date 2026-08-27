@@ -1,0 +1,11 @@
+# Maven build files
+**/target/
+
+# Local H2 databases
+**/izzy-local-db.mv.db
+**/izzy-local-db.trace.db
+**/izzy-local-db.lock.db
+**/izzy-local-db.temp.db
+
+# Local environment variables
+**/.env
