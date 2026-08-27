@@ -1,60 +1,112 @@
 package com.example.constructionsite;
 
+import java.util.Base64;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.core.io.ByteArrayResource;
-import org.springframework.mail.javamail.JavaMailSender;
-import org.springframework.mail.javamail.MimeMessageHelper;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
-
-import jakarta.mail.MessagingException;
-import jakarta.mail.internet.MimeMessage;
+import org.springframework.web.client.RestClient;
 
 /**
- * Sends the contact form as an email. The recipient address comes from
- * application.properties ("contact.recipient-email") - that single property is
- * the "routing": change it there to redirect where every submission goes, no
- * code changes needed.
+ * Sends contact-form submissions through Resend's HTTPS API.
  */
 @Service
 public class MailService {
 
-    private final JavaMailSender mailSender;
+    private final RestClient resendClient;
+    private final String apiKey;
+    private final String fromEmail;
+    private final String recipientEmail;
 
-    @Value("info@izzygradnja.com")
-    private String recipientEmail;
+    public MailService(
+            RestClient.Builder restClientBuilder,
+            @Value("${resend.api-key:}") String apiKey,
+            @Value("${resend.from-email:}") String fromEmail,
+            @Value("${contact.recipient-email:}") String recipientEmail
+    ) {
+        this.apiKey = apiKey;
+        this.fromEmail = fromEmail;
+        this.recipientEmail = recipientEmail;
 
-    public MailService(JavaMailSender mailSender) {
-        this.mailSender = mailSender;
+        this.resendClient = restClientBuilder
+                .baseUrl("https://api.resend.com")
+                .defaultHeader(
+                        HttpHeaders.AUTHORIZATION,
+                        "Bearer " + apiKey
+                )
+                .build();
     }
 
-    public void sendContactMessage(String senderName, String senderEmail, String message,
-            List<UploadedAttachment> attachments) throws MessagingException {
-
-        MimeMessage mimeMessage = mailSender.createMimeMessage();
-        // "true" enables multipart mode, required for attachments
-        MimeMessageHelper helper = new MimeMessageHelper(mimeMessage, true);
-
-        helper.setTo(recipientEmail);
-        helper.setSubject("New contact form message from " + senderName);
-        helper.setText("From: " + senderName + " <" + senderEmail + ">\n\n" + message);
-        helper.setReplyTo(senderEmail); // lets you hit "Reply" and answer the customer directly
-
-        for (UploadedAttachment attachment : attachments) {
-            helper.addAttachment(
-                    attachment.fileName(),
-                    new ByteArrayResource(attachment.data()),
-                    attachment.mimeType());
+    public void sendContactMessage(
+            String senderName,
+            String senderEmail,
+            String message,
+            List<UploadedAttachment> attachments
+    ) {
+        if (apiKey.isBlank()
+                || fromEmail.isBlank()
+                || recipientEmail.isBlank()) {
+            throw new IllegalStateException(
+                    "Contact email service is not configured."
+            );
         }
 
-        mailSender.send(mimeMessage);
+        String safeName = senderName
+                .replace('\r', ' ')
+                .replace('\n', ' ')
+                .trim();
+
+        Map<String, Object> request = new HashMap<>();
+        request.put("from", fromEmail);
+        request.put("to", List.of(recipientEmail));
+        request.put("reply_to", senderEmail);
+        request.put(
+                "subject",
+                "New contact form message from " + safeName
+        );
+        request.put(
+                "text",
+                "From: "
+                + safeName
+                + " <"
+                + senderEmail
+                + ">\n\n"
+                + message
+        );
+
+        if (attachments != null && !attachments.isEmpty()) {
+            List<Map<String, String>> encodedAttachments
+                    = attachments.stream()
+                            .map(attachment -> Map.of(
+                            "filename",
+                            attachment.fileName(),
+                            "content",
+                            Base64.getEncoder().encodeToString(
+                                    attachment.data()
+                            )
+                    ))
+                            .toList();
+
+            request.put("attachments", encodedAttachments);
+        }
+
+        resendClient.post()
+                .uri("/emails")
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(request)
+                .retrieve()
+                .toBodilessEntity();
     }
 
-    /**
-     * One uploaded picture, held in memory until the email is sent.
-     */
-    public record UploadedAttachment(String fileName, String mimeType, byte[] data) {
+    public record UploadedAttachment(
+            String fileName,
+            String mimeType,
+            byte[] data
+            ) {
 
     }
 }

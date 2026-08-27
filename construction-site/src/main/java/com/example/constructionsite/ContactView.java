@@ -9,6 +9,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.regex.Pattern;
 
+import org.springframework.web.client.RestClientException;
+
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.dialog.Dialog;
@@ -30,8 +32,6 @@ import com.vaadin.flow.component.upload.receivers.MultiFileMemoryBuffer;
 import com.vaadin.flow.router.HasDynamicTitle;
 import com.vaadin.flow.router.Route;
 import com.vaadin.flow.server.auth.AnonymousAllowed;
-
-import jakarta.mail.MessagingException;
 
 /**
  * "Contact" sub-page: a map + contact info panel are always visible. The "Get a
@@ -181,7 +181,7 @@ public class ContactView extends VerticalLayout implements HasDynamicTitle {
                 uploadedFileNames.clear();
                 uploadedMimeTypes.clear();
                 dialog.close();
-            } catch (MessagingException e) {
+            } catch (RestClientException | IllegalStateException e) {
                 Notification failure = Notification.show(getTranslation("quote.error"));
                 failure.addThemeVariants(NotificationVariant.LUMO_ERROR);
             }
