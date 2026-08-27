@@ -1,5 +1,18 @@
 {
-  "productionMode": true,
+  "productionMode": false,
   "eagerServerLoad": false,
+  "npmFolder": "M:\\Izzy-master\\construction-site",
+  "node.version": "v20.15.0",
+  "node.download.root": "https://nodejs.org/dist/",
+  "frontendFolder": "M:\\Izzy-master\\construction-site\\src\\main\\frontend",
+  "connect.javaSourceFolder": "M:\\Izzy-master\\construction-site\\src\\main\\java",
+  "javaResourceFolder": "M:\\Izzy-master\\construction-site\\src\\main\\resources",
+  "connect.applicationProperties": "M:\\Izzy-master\\construction-site\\src\\main\\resources\\application.properties",
+  "connect.openApiFile": "M:\\Izzy-master\\construction-site\\target\\generated-resources\\openapi.json",
+  "project.frontend.generated": "M:\\Izzy-master\\construction-site\\src\\main\\frontend\\generated",
+  "pnpm.enable": false,
+  "bun.enable": false,
+  "require.home.node": false,
+  "build.folder": "target",
   "react.enable": true
 }
