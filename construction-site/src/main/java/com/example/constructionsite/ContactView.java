@@ -78,11 +78,30 @@ public class ContactView extends VerticalLayout implements HasDynamicTitle {
         infoPanel.addClassName("contact-info-panel");
         infoPanel.add(
                 new H3(getTranslation("contact.visit-us")),
-                new Paragraph(getTranslation("contact.address") + ": " + CompanyInfo.ADDRESS_LINE_1),
+                new Paragraph(
+                        getTranslation("contact.address")
+                        + ": "
+                        + CompanyInfo.ADDRESS_LINE_1
+                ),
                 new Paragraph(CompanyInfo.ADDRESS_LINE_2),
-                new Paragraph(getTranslation("contact.phone") + ": " + CompanyInfo.PHONE),
-                new Paragraph(getTranslation("contact.email") + ": " + CompanyInfo.EMAIL),
-                new Paragraph(getTranslation("contact.hours") + ": " + getTranslation("footer.hours-days") + ", " + getTranslation("footer.hours-weekend"))
+                new Paragraph(
+                        getTranslation("contact.phone")
+                        + ": "
+                        + CompanyInfo.PHONE
+                ),
+                new Paragraph(
+                        getTranslation("contact.email")
+                        + ": "
+                        + CompanyInfo.EMAIL
+                ),
+                new Paragraph(
+                        getTranslation("contact.hours")
+                        + ": "
+                        + getTranslation("footer.hours-days")
+                ),
+                new Paragraph(
+                        getTranslation("footer.hours-weekend")
+                )
         );
 
         IFrame map = new IFrame(CompanyInfo.MAPS_EMBED_URL);
