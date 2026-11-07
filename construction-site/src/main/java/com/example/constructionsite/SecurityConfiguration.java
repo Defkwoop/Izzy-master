@@ -1,8 +1,10 @@
 package com.example.constructionsite;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.security.servlet.PathRequest;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.core.userdetails.User;
@@ -10,6 +12,9 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter;
+import org.springframework.security.web.header.writers.StaticHeadersWriter;
 
 import com.vaadin.flow.spring.security.VaadinWebSecurity;
 
@@ -17,12 +22,25 @@ import com.vaadin.flow.spring.security.VaadinWebSecurity;
 @EnableWebSecurity
 public class SecurityConfiguration extends VaadinWebSecurity {
 
+    private final AbuseProtection abuseProtection;
+    private final String proxySecret;
+
+    public SecurityConfiguration(
+            AbuseProtection abuseProtection,
+            @Value("${site.proxy-secret:}") String proxySecret
+    ) {
+        this.abuseProtection = abuseProtection;
+        this.proxySecret = proxySecret;
+    }
+
     @Override
     protected void configure(HttpSecurity http) throws Exception {
         http.authorizeHttpRequests(authorize -> authorize
-                // Public site assets must be available before authentication.
+                .requestMatchers(HttpMethod.GET, "/healthz")
+                .permitAll()
                 .requestMatchers(
-                        PathRequest.toStaticResources().atCommonLocations()
+                        PathRequest.toStaticResources()
+                                .atCommonLocations()
                 )
                 .permitAll()
                 .requestMatchers(
@@ -39,9 +57,36 @@ public class SecurityConfiguration extends VaadinWebSecurity {
                 .permitAll()
         );
 
-        // Vaadin secures all remaining routes; AdminView still requires ADMIN.
+        // Preserve Vaadin route security and CSRF integration.
         super.configure(http);
         setLoginView(http, LoginView.class);
+
+        http.addFilterBefore(
+                new LoginThrottleFilter(
+                        abuseProtection,
+                        proxySecret
+                ),
+                UsernamePasswordAuthenticationFilter.class
+        );
+
+        http.headers(headers -> headers
+                .contentSecurityPolicy(policy
+                        -> policy.policyDirectives(
+                                "object-src 'none'; "
+                                + "base-uri 'self'; "
+                                + "frame-ancestors 'none'; "
+                                + "form-action 'self'"
+                        )
+                )
+                .referrerPolicy(policy -> policy.policy(
+                        ReferrerPolicyHeaderWriter.ReferrerPolicy.NO_REFERRER
+                ))
+                .addHeaderWriter(new StaticHeadersWriter(
+                        "Permissions-Policy",
+                        "camera=(), microphone=(), geolocation=()"
+                ))
+                .frameOptions(options -> options.deny())
+        );
     }
 
     @Bean
@@ -50,17 +95,20 @@ public class SecurityConfiguration extends VaadinWebSecurity {
     }
 
     @Bean
-    UserDetailsService userDetailsService(AdminUserRepository repository) {
+    UserDetailsService userDetailsService(
+            AdminUserRepository repository
+    ) {
         return username -> repository
                 .findByUsernameIgnoreCase(username.trim())
-                .map(admin -> User.withUsername(admin.getUsername())
-                .password(admin.getPasswordHash())
-                .roles("ADMIN")
-                .build())
+                .map(admin -> User
+                        .withUsername(admin.getUsername())
+                        .password(admin.getPasswordHash())
+                        .roles("ADMIN")
+                        .build())
                 .orElseThrow(()
                         -> new UsernameNotFoundException(
-                        "Unknown administrator"
-                )
+                                "Unknown administrator"
+                        )
                 );
     }
 }

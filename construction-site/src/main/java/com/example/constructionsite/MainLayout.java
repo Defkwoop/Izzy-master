@@ -8,16 +8,20 @@ import com.vaadin.flow.component.HasElement;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
+import com.vaadin.flow.component.html.Anchor;
 import com.vaadin.flow.component.html.Div;
-import com.vaadin.flow.component.html.H1;
-import com.vaadin.flow.component.html.H4;
+import com.vaadin.flow.component.html.H2;
 import com.vaadin.flow.component.html.Image;
 import com.vaadin.flow.component.html.Paragraph;
+import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.Icon;
 import com.vaadin.flow.component.icon.VaadinIcon;
 import com.vaadin.flow.component.orderedlayout.FlexComponent;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
+import com.vaadin.flow.router.AfterNavigationEvent;
+import com.vaadin.flow.router.AfterNavigationObserver;
+import com.vaadin.flow.router.RouteParameters;
 import com.vaadin.flow.router.RouterLayout;
 import com.vaadin.flow.router.RouterLink;
 import com.vaadin.flow.server.VaadinSession;
@@ -28,7 +32,8 @@ import com.vaadin.flow.spring.security.AuthenticationContext;
  * the top, routed page content in the middle, a multi-column footer, and a
  * floating "Contact" button - all present on every page.
  */
-public class MainLayout extends VerticalLayout implements RouterLayout {
+public class MainLayout extends VerticalLayout
+        implements RouterLayout, AfterNavigationObserver {
 
     private final Div routerOutlet = new Div();
     private final AuthenticationContext authenticationContext;
@@ -41,9 +46,19 @@ public class MainLayout extends VerticalLayout implements RouterLayout {
         setPadding(false);
         setSpacing(false);
 
-        add(buildHeader());
+        Anchor skip = new Anchor(
+                "#main-content",
+                getTranslation("accessibility.skip")
+        );
+        skip.addClassName("skip-link");
+        skip.getElement().setAttribute("router-ignore", "");
+
+        add(skip, buildHeader());
 
         routerOutlet.addClassName("router-outlet");
+        routerOutlet.setId("main-content");
+        routerOutlet.getElement().setAttribute("role", "main");
+        routerOutlet.getElement().setAttribute("tabindex", "-1");
         routerOutlet.setWidthFull();
         add(routerOutlet);
         setFlexGrow(1, routerOutlet);
@@ -54,7 +69,18 @@ public class MainLayout extends VerticalLayout implements RouterLayout {
 
     @Override
     public void showRouterLayoutContent(HasElement content) {
-        routerOutlet.getElement().appendChild(content.getElement());
+        routerOutlet.getElement().removeAllChildren();
+        routerOutlet.getElement().appendChild(
+                content.getElement()
+        );
+    }
+
+    @Override
+    public void afterNavigation(AfterNavigationEvent event) {
+        UI.getCurrent().getPage().executeJs(
+                "document.documentElement.lang = $0",
+                UI.getCurrent().getLocale().getLanguage()
+        );
     }
 
     private HorizontalLayout buildHeader() {
@@ -63,15 +89,17 @@ public class MainLayout extends VerticalLayout implements RouterLayout {
                 "Izzy Gradnja Novak Logo");
         logo.setHeight("40px");
 
-        H1 title = new H1(CompanyInfo.NAME);
+        Span title = new Span(CompanyInfo.NAME);
         title.addClassName("brand-title");
 
-        HorizontalLayout branding = new HorizontalLayout(logo, title);
-        branding.setAlignItems(FlexComponent.Alignment.CENTER);
+        RouterLink branding
+                = new RouterLink("", WelcomeView.class);
+
+        branding.add(logo, title);
         branding.addClassName("branding");
-        // Clicking the logo/company name takes you back to the homepage.
-        branding.getStyle().set("cursor", "pointer");
-        branding.getElement().addEventListener("click", e -> UI.getCurrent().navigate(WelcomeView.class));
+
+// The company name already supplies the link's accessible text.
+        logo.setAlt("");
 
         RouterLink homeLink = new RouterLink(getTranslation("nav.home"), WelcomeView.class);
         RouterLink projectsLink = new RouterLink(getTranslation("nav.projects"), ProjectsView.class);
@@ -84,6 +112,11 @@ public class MainLayout extends VerticalLayout implements RouterLayout {
         HorizontalLayout nav = new HorizontalLayout(homeLink, projectsLink, contactLink, languageButton);
         nav.setAlignItems(FlexComponent.Alignment.CENTER);
         nav.addClassName("nav-links");
+        nav.getElement().setAttribute("role", "navigation");
+        nav.getElement().setAttribute(
+                "aria-label",
+                getTranslation("accessibility.navigation")
+        );
 
         if (authenticationContext
                 .getAuthenticatedUser(UserDetails.class)
@@ -104,6 +137,7 @@ public class MainLayout extends VerticalLayout implements RouterLayout {
         header.setAlignItems(FlexComponent.Alignment.CENTER);
         header.setJustifyContentMode(FlexComponent.JustifyContentMode.BETWEEN);
         header.addClassName("header-bar");
+        header.getElement().setAttribute("role", "banner");
         return header;
     }
 
@@ -142,16 +176,46 @@ public class MainLayout extends VerticalLayout implements RouterLayout {
         columns.addClassName("footer-columns");
         columns.setWidthFull();
 
-        VerticalLayout footer = new VerticalLayout(columns);
+        HorizontalLayout legalLinks = new HorizontalLayout();
+        legalLinks.addClassName("legal-links");
+
+        for (String document : java.util.List.of(
+                "privacy",
+                "cookies",
+                "company",
+                "accessibility"
+        )) {
+            legalLinks.add(
+                    new RouterLink(
+                            getTranslation(
+                                    "legal." + document + ".title"
+                            ),
+                            LegalView.class,
+                            new RouteParameters(
+                                    "document",
+                                    document
+                            )
+                    )
+            );
+        }
+
+        VerticalLayout footer
+                = new VerticalLayout(columns, legalLinks);
+
         footer.setPadding(true);
         footer.addClassName("site-footer");
+        footer.getElement().setAttribute(
+                "role",
+                "contentinfo"
+        );
+
         return footer;
     }
 
     private Div footerColumn(String heading, String... lines) {
         Div column = new Div();
         column.addClassName("footer-column");
-        column.add(new H4(heading));
+        column.add(new H2(heading));
         for (String line : lines) {
             column.add(new Paragraph(line));
         }

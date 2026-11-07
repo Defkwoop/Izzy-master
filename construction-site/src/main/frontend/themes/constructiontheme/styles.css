@@ -1,3 +1,147 @@
+/* Accessible primary colors */
+html {
+  --lumo-primary-color: #a34700;
+  --lumo-primary-text-color: #a34700;
+  --lumo-primary-contrast-color: #fff;
+}
+
+.branding {
+  display: flex;
+  align-items: center;
+  text-decoration: none;
+}
+
+.brand-title {
+  font-weight: 700;
+}
+
+.nav-links {
+  flex-wrap: wrap;
+}
+
+.nav-links a:hover {
+  color: #ffb454;
+}
+
+.language-switch-btn:hover {
+  background-color: #a34700;
+  color: #fff;
+}
+
+/* Keyboard skip link */
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: 0;
+  transform: translateY(-150%);
+  z-index: 2000;
+  padding: 0.8rem 1rem;
+  background: #fff;
+  color: #111827;
+}
+
+.skip-link:focus {
+  transform: translateY(0);
+}
+
+/* Visible keyboard focus */
+a:focus-visible,
+[tabindex]:focus-visible {
+  outline: 3px solid #005fcc;
+  outline-offset: 4px;
+}
+
+.header-bar a:focus-visible,
+.site-footer a:focus-visible {
+  outline-color: #fff;
+}
+
+.nav-links a,
+.legal-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+/* Footer legal links */
+.legal-links {
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  max-width: 1200px;
+}
+
+.legal-links a {
+  color: #fff;
+  text-decoration: underline;
+}
+
+.footer-column h2 {
+  color: #fff;
+  font-size: 1.1em;
+  margin: 0 0 0.5em;
+}
+
+/* Legal pages */
+.legal-view {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: clamp(1rem, 4vw, 2.5rem);
+  overflow-wrap: anywhere;
+}
+
+.policy-text {
+  white-space: pre-line;
+}
+
+/* Map replacement */
+.contact-map-panel {
+  flex: 1 1 300px;
+  min-width: 0;
+  background: #f3f4f6;
+  border-radius: 8px;
+  padding: 1.5rem;
+  box-sizing: border-box;
+}
+
+.router-outlet {
+  min-width: 0;
+}
+
+/* Space beneath footer links for the floating contact button */
+.site-footer {
+  padding-bottom: 6rem;
+}
+
+@media (max-width: 600px) {
+  .quote-name-row {
+    flex-direction: column;
+  }
+
+  .nav-links {
+    justify-content: flex-start;
+    gap: 0.25rem 1rem;
+  }
+}
+
+/* Respect reduced-motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+
+  .welcome-view {
+    background-attachment: scroll;
+  }
+}
+
+
+
+
+
 /* Overrides Vaadin's default Lumo theme variables with a construction-y palette */
 html {
   --lumo-primary-color: #d9822b;

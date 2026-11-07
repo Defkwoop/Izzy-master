@@ -8,6 +8,7 @@ import java.util.Map;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
+import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
 
@@ -32,7 +33,14 @@ public class MailService {
         this.fromEmail = fromEmail;
         this.recipientEmail = recipientEmail;
 
+        SimpleClientHttpRequestFactory requestFactory
+                = new SimpleClientHttpRequestFactory();
+
+        requestFactory.setConnectTimeout(5000);
+        requestFactory.setReadTimeout(10000);
+
         this.resendClient = restClientBuilder
+                .requestFactory(requestFactory)
                 .baseUrl("https://api.resend.com")
                 .defaultHeader(
                         HttpHeaders.AUTHORIZATION,
@@ -82,13 +90,13 @@ public class MailService {
             List<Map<String, String>> encodedAttachments
                     = attachments.stream()
                             .map(attachment -> Map.of(
-                            "filename",
-                            attachment.fileName(),
-                            "content",
-                            Base64.getEncoder().encodeToString(
-                                    attachment.data()
-                            )
-                    ))
+                                    "filename",
+                                    attachment.fileName(),
+                                    "content",
+                                    Base64.getEncoder().encodeToString(
+                                            attachment.data()
+                                    )
+                            ))
                             .toList();
 
             request.put("attachments", encodedAttachments);
