@@ -14,6 +14,7 @@ com\example\constructionsite\AdminView.class
 com\example\constructionsite\AdminRegistrationService.class
 com\example\constructionsite\AdminUser.class
 com\example\constructionsite\AdminUserRepository.class
+com\example\constructionsite\ConsentGoogleMap.class
 com\example\constructionsite\ContactAttachments$1.class
 com\example\constructionsite\LoginView.class
 com\example\constructionsite\Project.class
@@ -29,3 +30,4 @@ com\example\constructionsite\LegalView.class
 com\example\constructionsite\ProjectRepository.class
 com\example\constructionsite\FixedWindowLimiter$Window.class
 com\example\constructionsite\ProjectImageValidator.class
+com\example\constructionsite\CookieConsent.class

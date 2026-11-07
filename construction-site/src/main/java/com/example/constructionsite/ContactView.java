@@ -125,28 +125,8 @@ public class ContactView extends VerticalLayout
 
         infoPanel.addClassName("contact-info-panel");
 
-        // This is an external link, not an automatically loaded iframe.
-        Anchor openMap = new Anchor(
-                "https://www.google.com/maps/search/"
-                + "?api=1&query=Berek+36%2C+43232+Berek%2C+Hrvatska",
-                getTranslation("contact.open-map")
-        );
-
-        openMap.setTarget("_blank");
-        openMap.getElement().setAttribute(
-                "rel",
-                "noopener noreferrer"
-        );
-
-        VerticalLayout mapPanel = new VerticalLayout(
-                new H2(getTranslation("contact.map-title")),
-                new Paragraph(
-                        getTranslation("contact.map-explanation")
-                ),
-                openMap
-        );
-
-        mapPanel.addClassName("contact-map-panel");
+        ConsentGoogleMap mapPanel
+                = new ConsentGoogleMap();
 
         HorizontalLayout layout
                 = new HorizontalLayout(infoPanel, mapPanel);

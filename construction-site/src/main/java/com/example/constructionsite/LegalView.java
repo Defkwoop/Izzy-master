@@ -120,6 +120,15 @@ public class LegalView extends VerticalLayout
         );
 
         section(
+                "legal.privacy.maps-heading",
+                getTranslation("legal.privacy.maps")
+        );
+
+        add(new Anchor(
+                "https://policies.google.com/privacy",
+                getTranslation("legal.privacy.google-policy")
+        ));
+        section(
                 "legal.privacy.rights-heading",
                 getTranslation("legal.privacy.rights")
         );
@@ -140,6 +149,10 @@ public class LegalView extends VerticalLayout
                 getTranslation("legal.cookies.session")
         );
 
+        section(
+                "legal.cookies.preferences-heading",
+                getTranslation("legal.cookies.preferences")
+        );
         section(
                 "legal.cookies.external-heading",
                 getTranslation("legal.cookies.external")

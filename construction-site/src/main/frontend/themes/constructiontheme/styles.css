@@ -660,3 +660,44 @@ html {
     right: 16px !important;
   }
 }
+
+.cookie-consent-host {
+  display: contents;
+}
+
+.cookie-choice-buttons {
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.cookie-choice-buttons vaadin-button {
+  min-height: 44px;
+  flex: 1 1 140px;
+}
+
+.legal-links .cookie-settings-button {
+  color: #fff;
+  text-decoration: underline;
+  min-height: 44px;
+}
+
+.consent-google-map {
+  flex: 1 1 400px;
+  min-width: 0;
+  min-height: 340px;
+  background: #f3f4f6;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.consent-map-frame {
+  display: block;
+  border: 0;
+}
+
+.consent-map-placeholder {
+  min-height: 340px;
+  justify-content: center;
+  box-sizing: border-box;
+  padding: 1.5rem;
+}

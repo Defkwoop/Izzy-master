@@ -64,6 +64,7 @@ public class MainLayout extends VerticalLayout
         setFlexGrow(1, routerOutlet);
 
         add(buildFooter());
+        add(CookieConsent.getCurrent());
         add(buildFloatingContactButton());
     }
 
@@ -198,6 +199,20 @@ public class MainLayout extends VerticalLayout
                     )
             );
         }
+
+        Button cookieSettings = new Button(
+                getTranslation("cookies.settings"),
+                event -> CookieConsent.getCurrent().openSettings()
+        );
+
+        cookieSettings.addThemeVariants(
+                ButtonVariant.LUMO_TERTIARY
+        );
+        cookieSettings.addClassName(
+                "cookie-settings-button"
+        );
+
+        legalLinks.add(cookieSettings);
 
         VerticalLayout footer
                 = new VerticalLayout(columns, legalLinks);

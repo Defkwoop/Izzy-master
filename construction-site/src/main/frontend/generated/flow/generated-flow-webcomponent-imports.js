@@ -41,11 +41,11 @@ import '@vaadin/vaadin-lumo-styles/vaadin-iconset.js';
 
 const loadOnDemand = (key) => {
   const pending = [];
-  if (key === 'c8e1a7f04cf5480fa819118f57e27c92591237a07d3622b3a410cbc42bf16d50') {
-    pending.push(import('./chunks/chunk-21b8e0a616a14f5cb77b65606dc6c4e0b5069ad3b8ba09264b297e616fd57c9f.js'));
-  }
   if (key === 'b1afd9282eda9868def7180a2a9055002c401ca6b67303299545107b9b4bda7f') {
     pending.push(import('./chunks/chunk-d96e6961349b0e30d3975d374071d4293dd68947f6b2f8258c10a5bb12f5e23d.js'));
+  }
+  if (key === 'c8e1a7f04cf5480fa819118f57e27c92591237a07d3622b3a410cbc42bf16d50') {
+    pending.push(import('./chunks/chunk-5dd4800065d932101c4381db2435693f28beeb90add9bfd486ce89f1743664a4.js'));
   }
   if (key === '1496926a678d0e02679e10c96f7bb2411de622f19e19d288798a93731e65a232') {
     pending.push(import('./chunks/chunk-d96e6961349b0e30d3975d374071d4293dd68947f6b2f8258c10a5bb12f5e23d.js'));
