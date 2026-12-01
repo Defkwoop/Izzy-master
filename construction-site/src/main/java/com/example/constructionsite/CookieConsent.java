@@ -204,71 +204,59 @@ public class CookieConsent extends Div {
 
         getElement().executeJs(
                 """
-            let raw = this.__izzyConsentValue || null;
+                        let raw = this.__izzyConsentValue || null;
 
-            try {
-                raw = localStorage.getItem($0);
-            } catch (error) {
-                // Use this page's choice if storage is inaccessible.
-            }
+                        try {
+                            raw = localStorage.getItem($0);
+                        } catch (error) {
+                            // Use this page's choice if storage is inaccessible.
+                        }
 
-            if (!raw) {
-                this.__izzyConsentValue = null;
-                return "unknown";
-            }
+                        if (!raw) {
+                            this.__izzyConsentValue = null;
+                            return "unknown";
+                        }
 
-            try {
-                const data = JSON.parse(raw);
+                        try {
+                            const data = JSON.parse(raw);
 
-                if (
-                    data.version === $1 &&
-                    typeof data.maps === "boolean" &&
-                    Number.isFinite(data.expiresAt) &&
-                    data.expiresAt > Date.now()
-                ) {
-                    this.__izzyConsentValue = raw;
-                    return data.maps ? "allowed" : "rejected";
-                }
-            } catch (error) {
-                // Invalid saved data provides no permission.
-            }
+                            if (
+                                data.version === $1 &&
+                                typeof data.maps === "boolean" &&
+                                Number.isFinite(data.expiresAt) &&
+                                data.expiresAt > Date.now()
+                            ) {
+                                this.__izzyConsentValue = raw;
+                                return data.maps ? "allowed" : "rejected";
+                            }
+                        } catch (error) {
+                            // Invalid saved data provides no permission.
+                        }
 
-            this.__izzyConsentValue = null;
+                        this.__izzyConsentValue = null;
 
-            try {
-                localStorage.removeItem($0);
-            } catch (error) {
-                // Storage may be inaccessible.
-            }
+                        try {
+                            localStorage.removeItem($0);
+                        } catch (error) {
+                            // Storage may be inaccessible.
+                        }
 
-            return "unknown";
-            """,
+                        return "unknown";
+                        """,
                 STORAGE_KEY,
-                CONSENT_VERSION
-     ).then(String.class, choice -> {
-    if (requestRevision != revision) {
-        return;
-    }
+                CONSENT_VERSION).then(String.class, choice -> {
+                    if (requestRevision != revision) {
+                        return;
+                    }
 
-    updateMaps("allowed".equals(choice));
+                    updateMaps("allowed".equals(choice));
 
-    if (showPopupIfUnknown
-            && "unknown".equals(choice)
-            && !dialog.isOpened()) {
-        openSettings();
-    }
-});
-
-            String choice = value.asString();
-            updateMaps("allowed".equals(choice));
-
-            if (showPopupIfUnknown
-                    && "unknown".equals(choice)
-                    && !dialog.isOpened()) {
-                openSettings();
-            }
-        });
-
+                    if (showPopupIfUnknown
+                            && "unknown".equals(choice)
+                            && !dialog.isOpened()) {
+                        openSettings();
+                    }
+                });
     }
 
     private void installStorageListener() {

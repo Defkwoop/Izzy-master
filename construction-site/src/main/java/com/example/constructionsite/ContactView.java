@@ -195,13 +195,14 @@ public class ContactView extends VerticalLayout
                                 })
                                 .addEventData("event.detail.file.name");
 
+                Paragraph privacy = new Paragraph(
+                                getTranslation("quote.privacy-notice") + " ");
+
                 privacy.add(
                                 new RouterLink(
                                                 getTranslation("legal.privacy.title"),
                                                 LegalView.class,
-                                                new RouteParameters(
-                                                                "document",
-                                                                "privacy")));
+                                                new RouteParameters("document", "privacy")));
 
                 Button submit = new Button(getTranslation("quote.send"));
 
