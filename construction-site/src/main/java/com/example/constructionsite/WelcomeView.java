@@ -31,8 +31,8 @@ public class WelcomeView extends VerticalLayout implements HasDynamicTitle {
         addClassName("welcome-page");
 
         add(buildHero());
-        //add(buildFeaturedProjects(projectRepository));
-        //add(buildTrustedPartners());
+        // add(buildFeaturedProjects(projectRepository));
+        // add(buildTrustedPartners());
     }
 
     private VerticalLayout buildHero() {
@@ -43,8 +43,7 @@ public class WelcomeView extends VerticalLayout implements HasDynamicTitle {
         hero.addClassName("welcome-view");
         hero.getStyle().set(
                 "background-image",
-                "url('/images/PozadinaV3.png')"
-        );
+                "url('/images/PozadinaV3.png')");
 
         Image logo = new Image(
                 "/images/IzzyW2.png",
@@ -77,33 +76,34 @@ public class WelcomeView extends VerticalLayout implements HasDynamicTitle {
         return hero;
     }
 
-    /*private VerticalLayout buildTrustedPartners() {
-        VerticalLayout section = new VerticalLayout();
-        section.addClassName("trusted-partners");
-        section.setAlignItems(Alignment.CENTER);
-
-        section.add(new H2(getTranslation("partners.heading")));
-
-        HorizontalLayout logos = new HorizontalLayout(
-                partnerBadge("Partner One"),
-                partnerBadge("Partner Two"),
-                partnerBadge("Partner Three"),
-                partnerBadge("Partner Four")
-        );
-        logos.addClassName("partner-logos");
-    
-
-        section.add(logos);
-        return section;
-    }
-        
-
-    private Div partnerBadge(String label) {
-        Div badge = new Div();
-        badge.setText(label);
-        badge.addClassName("partner-logo");
-        return badge;
-    }
+    /*
+     * private VerticalLayout buildTrustedPartners() {
+     * VerticalLayout section = new VerticalLayout();
+     * section.addClassName("trusted-partners");
+     * section.setAlignItems(Alignment.CENTER);
+     * 
+     * section.add(new H2(getTranslation("partners.heading")));
+     * 
+     * HorizontalLayout logos = new HorizontalLayout(
+     * partnerBadge("Partner One"),
+     * partnerBadge("Partner Two"),
+     * partnerBadge("Partner Three"),
+     * partnerBadge("Partner Four")
+     * );
+     * logos.addClassName("partner-logos");
+     * 
+     * 
+     * section.add(logos);
+     * return section;
+     * }
+     * 
+     * 
+     * private Div partnerBadge(String label) {
+     * Div badge = new Div();
+     * badge.setText(label);
+     * badge.addClassName("partner-logo");
+     * return badge;
+     * }
      */
     @Override
     public String getPageTitle() {
