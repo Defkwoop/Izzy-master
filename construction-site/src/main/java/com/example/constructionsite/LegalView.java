@@ -19,44 +19,36 @@ import com.vaadin.flow.server.auth.AnonymousAllowed;
 public class LegalView extends VerticalLayout
         implements BeforeEnterObserver, HasDynamicTitle {
 
-    private final SiteLegalDetails details;
     private String document = "privacy";
 
-    public LegalView(SiteLegalDetails details) {
-        this.details = details;
+    public LegalView() {
         addClassName("legal-view");
         setWidthFull();
     }
 
     @Override
     public void beforeEnter(BeforeEnterEvent event) {
-        document = event.getRouteParameters()
-                .get("document")
-                .orElse("");
+        String requested = event.getRouteParameters()
+                .get("document").orElse("");
 
-        if (!Set.of(
-                "privacy",
-                "cookies",
-                "company",
-                "accessibility"
-        ).contains(document)) {
+        if (!Set.of("privacy", "cookies", "company", "accessibility")
+                .contains(requested)) {
             event.rerouteToError(NotFoundException.class);
             return;
         }
 
-        removeAll();
+        // Preserve the old cookies URL as an alias.
+        document = "cookies".equals(requested)
+                ? "privacy"
+                : requested;
 
-        add(new H1(
-                getTranslation(
-                        "legal." + document + ".title"
-                )
-        ));
+        removeAll();
+        add(new H1(getTranslation(
+                "legal." + document + ".title")));
 
         switch (document) {
             case "privacy" ->
-                privacy();
-            case "cookies" ->
-                cookies();
+                privacyAndCookies();
             case "company" ->
                 company();
             case "accessibility" ->
@@ -66,176 +58,104 @@ public class LegalView extends VerticalLayout
         }
     }
 
-    private void privacy() {
-        section(
-                "legal.privacy.controller",
+    private void privacyAndCookies() {
+        section("legal.privacy.controller",
                 CompanyInfo.LEGAL_NAME + "\n"
                 + CompanyInfo.ADDRESS_LINE_1 + " "
                 + CompanyInfo.ADDRESS_LINE_2 + "\n"
-                + CompanyInfo.EMAIL + " · " + CompanyInfo.PHONE
+                + CompanyInfo.EMAIL + " · " + CompanyInfo.PHONE);
+
+        translatedSection("legal.privacy.data");
+        translatedSection("legal.privacy.basis");
+        translatedSection("legal.privacy.recipients");
+        translatedSection("legal.privacy.transfers");
+
+        add(
+                new Anchor(
+                        "https://railway.com/legal/dpa",
+                        "Railway DPA"),
+                new Anchor(
+                        "https://resend.com/legal/dpa",
+                        "Resend DPA"),
+                new Anchor(
+                        "https://www.cloudflare.com/privacypolicy/",
+                        "Cloudflare"),
+                new Anchor(
+                        "https://policies.google.com/privacy",
+                        "Google")
         );
 
-        section(
-                "legal.privacy.data-heading",
-                getTranslation("legal.privacy.data")
-        );
+        translatedSection("legal.privacy.retention");
 
-        section(
-                "legal.privacy.basis-heading",
-                getTranslation("legal.privacy.basis")
-        );
+        section("legal.privacy.logs-heading",
+                getTranslation("legal.privacy.logs") + "\n"
+                + getTranslation("legal.privacy.log-retention"));
 
-        section(
-                "legal.privacy.recipients-heading",
-                details.localized(
-                        "site.privacy.recipients",
-                        getLocale()
-                )
-        );
-
-        section(
-                "legal.privacy.transfers-heading",
-                details.localized(
-                        "site.privacy.transfers",
-                        getLocale()
-                )
-        );
-
-        section(
-                "legal.privacy.retention-heading",
-                details.localized(
-                        "site.privacy.retention",
-                        getLocale()
-                )
-        );
-
-        section(
-                "legal.privacy.logs-heading",
-                getTranslation("legal.privacy.logs")
-                + "\n"
-                + details.localized(
-                        "site.privacy.log-retention",
-                        getLocale()
-                )
-        );
-
-        section(
-                "legal.privacy.maps-heading",
-                getTranslation("legal.privacy.maps")
-        );
-
-        add(new Anchor(
-                "https://policies.google.com/privacy",
-                getTranslation("legal.privacy.google-policy")
-        ));
-        section(
-                "legal.privacy.rights-heading",
-                getTranslation("legal.privacy.rights")
-        );
+        translatedSection("legal.privacy.maps");
+        translatedSection("legal.privacy.rights");
 
         add(new Anchor(
                 "https://azop.hr/",
-                "Agencija za zaštitu osobnih podataka (AZOP)"
-        ));
-    }
+                "Agencija za zaštitu osobnih podataka (AZOP)"));
 
-    private void cookies() {
         add(new Paragraph(
-                getTranslation("legal.cookies.intro")
-        ));
+                getTranslation("legal.cookies.intro")));
 
-        section(
-                "legal.cookies.session-heading",
-                getTranslation("legal.cookies.session")
-        );
-
-        section(
-                "legal.cookies.preferences-heading",
-                getTranslation("legal.cookies.preferences")
-        );
-        section(
-                "legal.cookies.external-heading",
-                getTranslation("legal.cookies.external")
-        );
+        translatedSection("legal.cookies.session");
+        translatedSection("legal.cookies.preferences");
+        translatedSection("legal.cookies.external");
     }
 
     private void company() {
         add(
                 new Paragraph(CompanyInfo.LEGAL_NAME),
                 new Paragraph(
-                        CompanyInfo.ADDRESS_LINE_1
-                        + " "
-                        + CompanyInfo.ADDRESS_LINE_2
-                ),
+                        CompanyInfo.ADDRESS_LINE_1 + " "
+                        + CompanyInfo.ADDRESS_LINE_2),
                 new Anchor(
                         "mailto:" + CompanyInfo.EMAIL,
-                        CompanyInfo.EMAIL
-                ),
+                        CompanyInfo.EMAIL),
                 new Anchor(
                         "tel:" + CompanyInfo.PHONE.replace(" ", ""),
-                        CompanyInfo.PHONE
-                )
+                        CompanyInfo.PHONE)
         );
 
-        section(
-                "legal.company.oib",
-                details.value("site.legal.oib")
-        );
-        section(
-                "legal.company.registry",
-                details.value("site.legal.registry")
-        );
-        section(
-                "legal.company.capital",
-                details.value("site.legal.capital")
-        );
-        section(
-                "legal.company.management",
-                details.value("site.legal.management")
-        );
-        section(
-                "legal.company.bank",
-                details.value("site.legal.bank")
-        );
+        section("legal.company.oib", CompanyInfo.OIB);
+        section("legal.company.registry", CompanyInfo.REGISTRY);
+        section("legal.company.capital", CompanyInfo.CAPITAL);
+        section("legal.company.management", CompanyInfo.MANAGEMENT);
+        section("legal.company.bank", CompanyInfo.BANK);
     }
 
     private void accessibility() {
         add(
                 new Paragraph(
-                        getTranslation(
-                                "legal.accessibility.intro"
-                        )
-                ),
+                        getTranslation("legal.accessibility.intro")),
                 new Paragraph(
-                        getTranslation(
-                                "legal.accessibility.contact"
-                        )
-                ),
+                        getTranslation("legal.accessibility.contact")),
                 new Anchor(
                         "mailto:" + CompanyInfo.EMAIL,
-                        CompanyInfo.EMAIL
-                ),
+                        CompanyInfo.EMAIL),
                 new Anchor(
                         "tel:" + CompanyInfo.PHONE.replace(" ", ""),
-                        CompanyInfo.PHONE
-                )
+                        CompanyInfo.PHONE)
         );
+    }
+
+    private void translatedSection(String key) {
+        section(key + "-heading", getTranslation(key));
     }
 
     private void section(String titleKey, String text) {
         Paragraph paragraph = new Paragraph(text);
         paragraph.addClassName("policy-text");
 
-        add(
-                new H2(getTranslation(titleKey)),
-                paragraph
-        );
+        add(new H2(getTranslation(titleKey)), paragraph);
     }
 
     @Override
     public String getPageTitle() {
-        return getTranslation(
-                "legal." + document + ".title"
-        ) + " | " + CompanyInfo.NAME;
+        return getTranslation("legal." + document + ".title")
+                + " | " + CompanyInfo.NAME;
     }
 }

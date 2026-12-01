@@ -9,3 +9,8 @@
 
 # Local environment variables
 **/.env
+
+**/node_modules/
+construction-site/src/main/frontend/generated/
+**/.env.*
+!**/.env.example

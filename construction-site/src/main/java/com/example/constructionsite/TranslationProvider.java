@@ -15,23 +15,17 @@ import org.springframework.stereotype.Component;
 
 import com.vaadin.flow.i18n.I18NProvider;
 
-/**
- * Supplies all UI text (via getTranslation("some.key") calls in the views) from
- * plain .properties files instead of hardcoded strings.
- *
- * - translations.properties -> English (default/fallback) -
- * translations_hr.properties -> Croatian
- *
- * To add another language: create translations_XX.properties with the same
- * keys, and add its Locale to getProvidedLocales() below.
- */
 @Component
 public class TranslationProvider implements I18NProvider {
 
     public static final Locale ENGLISH = Locale.ENGLISH;
     public static final Locale CROATIAN = Locale.forLanguageTag("hr");
 
-    private final Map<Locale, Properties> cache = new HashMap<>();
+    private final Map<String, String> english
+            = readBundle("translations.properties");
+
+    private final Map<String, String> croatian
+            = readBundle("translations_hr.properties");
 
     @Override
     public List<Locale> getProvidedLocales() {
@@ -39,34 +33,59 @@ public class TranslationProvider implements I18NProvider {
     }
 
     @Override
-    public String getTranslation(String key, Locale locale, Object... params) {
-        Properties bundle = loadBundle(locale);
-        String value = bundle.getProperty(key, "!" + key + "!");
-        if (params.length > 0) {
-            value = MessageFormat.format(value, params);
+    public String getTranslation(
+            String key,
+            Locale locale,
+            Object... params
+    ) {
+        boolean hr = locale != null
+                && CROATIAN.getLanguage().equals(
+                        locale.getLanguage());
+
+        Map<String, String> bundle = hr ? croatian : english;
+
+        String value = bundle.getOrDefault(
+                key,
+                english.getOrDefault(key, "!" + key + "!"));
+
+        if (params == null || params.length == 0) {
+            return value;
         }
-        return value;
+
+        return new MessageFormat(
+                value, hr ? CROATIAN : ENGLISH
+        ).format(params);
     }
 
-    private Properties loadBundle(Locale locale) {
-        return cache.computeIfAbsent(locale, this::readPropertiesFile);
-    }
-
-    private Properties readPropertiesFile(Locale locale) {
-        String fileName = CROATIAN.getLanguage().equals(locale.getLanguage())
-                ? "translations_hr.properties"
-                : "translations.properties";
-
+    private static Map<String, String> readBundle(
+            String filename
+    ) {
         Properties properties = new Properties();
-        try (InputStream inputStream = getClass().getClassLoader().getResourceAsStream(fileName)) {
-            if (inputStream != null) {
-                properties.load(new InputStreamReader(inputStream, StandardCharsets.UTF_8));
+
+        try (InputStream input = TranslationProvider.class
+                .getClassLoader()
+                .getResourceAsStream(filename)) {
+
+            if (input == null) {
+                throw new IllegalStateException(
+                        "Missing translation file: " + filename);
             }
-        } catch (IOException e) {
-            // Falls through with an empty Properties - getTranslation()
-            // will show "!key!" placeholders if a file is missing,
-            // making problems obvious during development.
+
+            properties.load(new InputStreamReader(
+                    input, StandardCharsets.UTF_8));
+
+        } catch (IOException exception) {
+            throw new IllegalStateException(
+                    "Cannot read translation file: " + filename,
+                    exception);
         }
-        return properties;
+
+        Map<String, String> values = new HashMap<>();
+
+        for (String key : properties.stringPropertyNames()) {
+            values.put(key, properties.getProperty(key));
+        }
+
+        return Map.copyOf(values);
     }
 }

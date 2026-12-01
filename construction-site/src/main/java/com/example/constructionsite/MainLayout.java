@@ -182,7 +182,6 @@ public class MainLayout extends VerticalLayout
 
         for (String document : java.util.List.of(
                 "privacy",
-                "cookies",
                 "company",
                 "accessibility"
         )) {

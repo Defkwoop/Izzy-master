@@ -701,3 +701,37 @@ html {
   box-sizing: border-box;
   padding: 1.5rem;
 }
+
+/* Keep accessibility overrides after the original theme rules. */
+html {
+  --lumo-primary-color: #a34700;
+  --lumo-primary-text-color: #a34700;
+  --lumo-primary-contrast-color: #fff;
+}
+
+.nav-links a:hover {
+  color: #ffb454;
+}
+
+.language-switch-btn:hover {
+  background-color: #a34700;
+  color: #fff;
+}
+
+.site-footer {
+  padding-bottom: 6rem;
+}
+
+@media (max-width: 600px) {
+  .nav-links {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 0.25rem 1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .welcome-view {
+    background-attachment: scroll;
+  }
+}

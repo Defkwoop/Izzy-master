@@ -14,6 +14,13 @@ public final class CompanyInfo {
     public static final String NAME = "Izzy Gradnja Novak";
     public static final String LEGAL_NAME = "Izzy Gradnja Novak j.d.o.o.";
 
+    // Public company details: replace every TODO before publishing.
+    public static final String OIB = "88788177064";
+    public static final String REGISTRY = "010146332";
+    public static final String CAPITAL = "1 EUR";
+    public static final String MANAGEMENT = "Davor Novak, direktor";
+    public static final String BANK = "Raiffeisenbank Austria d.d., IBAN: HR7224840081135438470";
+
     // Address split into two lines so it can be displayed on two rows
     // wherever it's shown (footer, contact page). ADDRESS below is the
     // combined single-line version, still handy anywhere that needs the

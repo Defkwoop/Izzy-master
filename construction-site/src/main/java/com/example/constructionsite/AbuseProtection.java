@@ -36,21 +36,21 @@ public class AbuseProtection {
 
     public boolean allowContact(String sessionId) {
         return limits.allow(
-                "contact-global", 30, Duration.ofHours(1)
-        ) && limits.allow(
                 "contact-session:" + hash(sessionId),
                 3,
                 Duration.ofMinutes(15)
+        ) && limits.allow(
+                "contact-global", 30, Duration.ofHours(1)
         );
     }
 
     public boolean allowUpload(String sessionId) {
         return limits.allow(
-                "upload-global", 100, Duration.ofHours(1)
-        ) && limits.allow(
                 "upload-session:" + hash(sessionId),
                 10,
                 Duration.ofMinutes(15)
+        ) && limits.allow(
+                "upload-global", 100, Duration.ofHours(1)
         );
     }
 

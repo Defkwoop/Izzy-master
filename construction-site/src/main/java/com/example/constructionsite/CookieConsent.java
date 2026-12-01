@@ -34,7 +34,6 @@ public class CookieConsent extends Div {
     private final List<Runnable> listeners = new ArrayList<>();
 
     private boolean mapsAllowed;
-    private boolean initialized;
     private long revision;
 
     public static CookieConsent getCurrent() {
@@ -152,7 +151,7 @@ public class CookieConsent extends Div {
         super.onAttach(event);
 
         installStorageListener();
-        readChoice(!initialized);
+        readChoice(false);
     }
 
     public boolean isMapsAllowed() {
@@ -192,7 +191,6 @@ public class CookieConsent extends Div {
 
     private void saveChoice(boolean allowed) {
         revision++;
-        initialized = true;
 
         getElement().executeJs(
                 """
@@ -229,55 +227,53 @@ public class CookieConsent extends Div {
 
         getElement().executeJs(
                 """
-                let raw = this.__izzyConsentValue || null;
+            let raw = this.__izzyConsentValue || null;
 
-                try {
-                    raw = localStorage.getItem($0) || raw;
-                } catch (error) {
-                    // Fall back to the current page's remembered choice.
-                }
+            try {
+                raw = localStorage.getItem($0);
+            } catch (error) {
+                // Use this page's choice if storage is inaccessible.
+            }
 
-                if (!raw) {
-                    return "unknown";
-                }
-
-                try {
-                    const data = JSON.parse(raw);
-
-                    if (
-                        data.version === $1 &&
-                        typeof data.maps === "boolean" &&
-                        Number.isFinite(data.expiresAt) &&
-                        data.expiresAt > Date.now()
-                    ) {
-                        this.__izzyConsentValue = raw;
-                        return data.maps ? "allowed" : "rejected";
-                    }
-                } catch (error) {
-                    // Invalid saved data is treated as no consent.
-                }
-
+            if (!raw) {
                 this.__izzyConsentValue = null;
-
-                try {
-                    localStorage.removeItem($0);
-                } catch (error) {
-                    // Storage may be unavailable.
-                }
-
                 return "unknown";
-                """,
+            }
+
+            try {
+                const data = JSON.parse(raw);
+
+                if (
+                    data.version === $1 &&
+                    typeof data.maps === "boolean" &&
+                    Number.isFinite(data.expiresAt) &&
+                    data.expiresAt > Date.now()
+                ) {
+                    this.__izzyConsentValue = raw;
+                    return data.maps ? "allowed" : "rejected";
+                }
+            } catch (error) {
+                // Invalid saved data provides no permission.
+            }
+
+            this.__izzyConsentValue = null;
+
+            try {
+                localStorage.removeItem($0);
+            } catch (error) {
+                // Storage may be inaccessible.
+            }
+
+            return "unknown";
+            """,
                 STORAGE_KEY,
                 CONSENT_VERSION
         ).then(value -> {
-            // Ignore an older read if a newer choice was made.
             if (requestRevision != revision) {
                 return;
             }
 
             String choice = value.asString();
-
-            initialized = true;
             updateMaps("allowed".equals(choice));
 
             if (showPopupIfUnknown
