@@ -16,10 +16,13 @@ public final class CompanyInfo {
 
     // Public company details: replace every TODO before publishing.
     public static final String OIB = "88788177064";
-    public static final String REGISTRY = "010146332";
-    public static final String CAPITAL = "1 EUR";
+    public static final String REGISTRY = "Trgovački sud u Bjelovaru, MBS: 010146332";
+
+    public static final String CAPITAL = "1 EUR, uplaćen u cijelosti / fully paid";
+
+    public static final String BANK = "Raiffeisenbank Austria d.d., Zagreb, Magazinska cesta 69, "
+            + "IBAN: HR7224840081135438470";
     public static final String MANAGEMENT = "Davor Novak, direktor";
-    public static final String BANK = "Raiffeisenbank Austria d.d., IBAN: HR7224840081135438470";
 
     // Address split into two lines so it can be displayed on two rows
     // wherever it's shown (footer, contact page). ADDRESS below is the
@@ -40,6 +43,5 @@ public final class CompanyInfo {
     // Replace the address in the "q=" parameter with your real address
     // (spaces as "+"), or generate a richer embed code from
     // Google Maps > Share > Embed a map, and paste just the src="..." URL here.
-    public static final String MAPS_EMBED_URL
-            = "https://www.google.com/maps?q=Berek+36,+43232+Berek,+Hrvatska&output=embed";
+    public static final String MAPS_EMBED_URL = "https://www.google.com/maps?q=Berek+36,+43232+Berek,+Hrvatska&output=embed";
 }

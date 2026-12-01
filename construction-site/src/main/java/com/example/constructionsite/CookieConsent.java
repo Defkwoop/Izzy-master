@@ -21,13 +21,11 @@ import com.vaadin.flow.shared.Registration;
 
 public class CookieConsent extends Div {
 
-    private static final String STORAGE_KEY
-            = "izzy-consent-v1";
+    private static final String STORAGE_KEY = "izzy-consent-v1";
 
     private static final int CONSENT_VERSION = 1;
 
-    private static final long REMEMBER_MILLIS
-            = 180L * 24 * 60 * 60 * 1000;
+    private static final long REMEMBER_MILLIS = 180L * 24 * 60 * 60 * 1000;
 
     private final Dialog dialog = new Dialog();
     private final Checkbox mapsField = new Checkbox();
@@ -41,14 +39,12 @@ public class CookieConsent extends Div {
 
         if (ui == null) {
             throw new IllegalStateException(
-                    "Cookie settings require a current UI."
-            );
+                    "Cookie settings require a current UI.");
         }
 
         CookieConsent consent = ComponentUtil.getData(
                 ui,
-                CookieConsent.class
-        );
+                CookieConsent.class);
 
         if (consent == null) {
             consent = new CookieConsent();
@@ -56,8 +52,7 @@ public class CookieConsent extends Div {
             ComponentUtil.setData(
                     ui,
                     CookieConsent.class,
-                    consent
-            );
+                    consent);
         }
 
         return consent;
@@ -67,79 +62,64 @@ public class CookieConsent extends Div {
         addClassName("cookie-consent-host");
 
         dialog.setHeaderTitle(
-                getTranslation("cookies.title")
-        );
+                getTranslation("cookies.title"));
         dialog.setWidth("min(92vw, 600px)");
         dialog.setCloseOnOutsideClick(false);
         dialog.setCloseOnEsc(true);
 
         Checkbox necessary = new Checkbox(
-                getTranslation("cookies.necessary")
-        );
+                getTranslation("cookies.necessary"));
         necessary.setValue(true);
         necessary.setEnabled(false);
 
         mapsField.setLabel(
-                getTranslation("cookies.maps")
-        );
+                getTranslation("cookies.maps"));
 
         RouterLink privacy = new RouterLink(
                 getTranslation("legal.privacy.title"),
                 LegalView.class,
                 new RouteParameters(
                         "document",
-                        "privacy"
-                )
-        );
+                        "privacy"));
 
         privacy.getElement().addEventListener(
                 "click",
-                event -> dialog.close()
-        );
+                event -> dialog.close());
 
         Button accept = new Button(
                 getTranslation("cookies.accept"),
-                event -> saveChoice(true)
-        );
+                event -> saveChoice(true));
 
         Button reject = new Button(
                 getTranslation("cookies.reject"),
-                event -> saveChoice(false)
-        );
+                event -> saveChoice(false));
 
         Button save = new Button(
                 getTranslation("cookies.save"),
                 event -> saveChoice(
-                        mapsField.getValue()
-                )
-        );
+                        mapsField.getValue()));
 
         // Accepting and rejecting have equal visual prominence.
         accept.addThemeVariants(
-                ButtonVariant.LUMO_PRIMARY
-        );
+                ButtonVariant.LUMO_PRIMARY);
         reject.addThemeVariants(
-                ButtonVariant.LUMO_PRIMARY
-        );
+                ButtonVariant.LUMO_PRIMARY);
 
         HorizontalLayout actions = new HorizontalLayout(
                 accept,
                 reject,
-                save
-        );
+                save);
         actions.addClassName("cookie-choice-buttons");
         actions.setWidthFull();
         actions.getStyle().set("flex-wrap", "wrap");
 
         VerticalLayout content = new VerticalLayout(
                 new Paragraph(
-                        getTranslation("cookies.description")
-                ),
+                        getTranslation("cookies.description")),
                 necessary,
                 mapsField,
                 privacy,
-                actions
-        );
+                actions);
 
         content.setPadding(false);
         dialog.add(content);
@@ -159,8 +139,7 @@ public class CookieConsent extends Div {
     }
 
     public Registration addChangeListener(
-            Runnable listener
-    ) {
+            Runnable listener) {
         listeners.add(listener);
 
         return () -> listeners.remove(listener);
@@ -183,8 +162,7 @@ public class CookieConsent extends Div {
 
         mapsAllowed = allowed;
 
-        for (Runnable listener
-                : new ArrayList<>(listeners)) {
+        for (Runnable listener : new ArrayList<>(listeners)) {
             listener.run();
         }
     }
@@ -194,29 +172,28 @@ public class CookieConsent extends Div {
 
         getElement().executeJs(
                 """
-                const now = Date.now();
+                        const now = Date.now();
 
-                const record = JSON.stringify({
-                    version: $1,
-                    maps: $2,
-                    chosenAt: now,
-                    expiresAt: now + $3
-                });
+                        const record = JSON.stringify({
+                            version: $1,
+                            maps: $2,
+                            chosenAt: now,
+                            expiresAt: now + $3
+                        });
 
-                // Also retain the choice for this page if storage is blocked.
-                this.__izzyConsentValue = record;
+                        // Also retain the choice for this page if storage is blocked.
+                        this.__izzyConsentValue = record;
 
-                try {
-                    localStorage.setItem($0, record);
-                } catch (error) {
-                    // The current page still honors the visitor's choice.
-                }
-                """,
+                        try {
+                            localStorage.setItem($0, record);
+                        } catch (error) {
+                            // The current page still honors the visitor's choice.
+                        }
+                        """,
                 STORAGE_KEY,
                 CONSENT_VERSION,
                 allowed,
-                REMEMBER_MILLIS
-        );
+                REMEMBER_MILLIS);
 
         updateMaps(allowed);
         dialog.close();
@@ -268,10 +245,19 @@ public class CookieConsent extends Div {
             """,
                 STORAGE_KEY,
                 CONSENT_VERSION
-        ).then(value -> {
-            if (requestRevision != revision) {
-                return;
-            }
+     ).then(String.class, choice -> {
+    if (requestRevision != revision) {
+        return;
+    }
+
+    updateMaps("allowed".equals(choice));
+
+    if (showPopupIfUnknown
+            && "unknown".equals(choice)
+            && !dialog.isOpened()) {
+        openSettings();
+    }
+});
 
             String choice = value.asString();
             updateMaps("allowed".equals(choice));
@@ -282,39 +268,39 @@ public class CookieConsent extends Div {
                 openSettings();
             }
         });
+
     }
 
     private void installStorageListener() {
         getElement().executeJs(
                 """
-                if (this.__izzyStorageHandler) {
-                    window.removeEventListener(
-                        "storage",
-                        this.__izzyStorageHandler
-                    );
-                }
+                        if (this.__izzyStorageHandler) {
+                            window.removeEventListener(
+                                "storage",
+                                this.__izzyStorageHandler
+                            );
+                        }
 
-                this.__izzyStorageHandler = event => {
-                    if (!this.isConnected) {
-                        window.removeEventListener(
+                        this.__izzyStorageHandler = event => {
+                            if (!this.isConnected) {
+                                window.removeEventListener(
+                                    "storage",
+                                    this.__izzyStorageHandler
+                                );
+                                return;
+                            }
+
+                            if (event.key === $0 || event.key === null) {
+                                this.__izzyConsentValue = null;
+                                this.$server.reloadConsent();
+                            }
+                        };
+
+                        window.addEventListener(
                             "storage",
                             this.__izzyStorageHandler
                         );
-                        return;
-                    }
-
-                    if (event.key === $0 || event.key === null) {
-                        this.__izzyConsentValue = null;
-                        this.$server.reloadConsent();
-                    }
-                };
-
-                window.addEventListener(
-                    "storage",
-                    this.__izzyStorageHandler
-                );
-                """,
-                STORAGE_KEY
-        );
+                        """,
+                STORAGE_KEY);
     }
 }

@@ -23,7 +23,6 @@ com\example\constructionsite\ProjectsView.class
 com\example\constructionsite\WelcomeView.class
 com\example\constructionsite\DataSeeder.class
 com\example\constructionsite\MainLayout.class
-com\example\constructionsite\SiteLegalDetails.class
 com\example\constructionsite\ContactView.class
 com\example\constructionsite\MailService$UploadedAttachment.class
 com\example\constructionsite\LegalView.class
