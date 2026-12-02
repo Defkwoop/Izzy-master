@@ -9,7 +9,6 @@ import com.vaadin.flow.router.BeforeEnterEvent;
 import com.vaadin.flow.router.BeforeEnterObserver;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
-import com.vaadin.flow.router.RouterLink;
 import com.vaadin.flow.server.auth.AnonymousAllowed;
 
 @Route("login")
@@ -20,13 +19,12 @@ public class LoginView extends VerticalLayout
 
     private final LoginForm loginForm = new LoginForm();
 
-    public LoginView(AdminRegistrationService registrationService) {
+    public LoginView() {
         addClassName("admin-auth-view");
         setSizeFull();
         setAlignItems(FlexComponent.Alignment.CENTER);
         setJustifyContentMode(
-                FlexComponent.JustifyContentMode.CENTER
-        );
+                FlexComponent.JustifyContentMode.CENTER);
 
         loginForm.setAction("login");
         loginForm.setForgotPasswordButtonVisible(false);
@@ -35,33 +33,19 @@ public class LoginView extends VerticalLayout
                 new H1("Administrator sign in"),
                 new Paragraph(
                         "Sign in to manage the projects and pictures "
-                        + "shown on the website."
-                ),
+                        + "shown on the website."),
                 loginForm
         );
 
         card.addClassName("admin-auth-card");
         card.setAlignItems(FlexComponent.Alignment.STRETCH);
-
-        if (registrationService.isRegistrationOpen()) {
-            card.add(
-                    new Paragraph("No administrator exists yet."),
-                    new RouterLink(
-                            "Register the first administrator",
-                            AdminRegistrationView.class
-                    )
-            );
-        }
-
         add(card);
     }
 
     @Override
     public void beforeEnter(BeforeEnterEvent event) {
-        if (event.getLocation()
-                .getQueryParameters()
-                .getParameters()
-                .containsKey("error")) {
+        if (event.getLocation().getQueryParameters()
+                .getParameters().containsKey("error")) {
             loginForm.setError(true);
         }
     }
