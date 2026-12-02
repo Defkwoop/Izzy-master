@@ -25,8 +25,8 @@ import com.vaadin.flow.router.RouteParameters;
 import com.vaadin.flow.router.RouterLayout;
 import com.vaadin.flow.router.RouterLink;
 import com.vaadin.flow.server.VaadinSession;
-import com.vaadin.flow.spring.security.AuthenticationContext;
 import com.vaadin.flow.server.auth.AnonymousAllowed;
+import com.vaadin.flow.spring.security.AuthenticationContext;
 
 /**
  * Shared page shell: see-through header (logo + nav + language toggle) fixed to
@@ -174,11 +174,14 @@ public class MainLayout extends VerticalLayout
 
                 HorizontalLayout legalLinks = new HorizontalLayout();
                 legalLinks.addClassName("legal-links");
+                legalLinks.setWidthFull();
+legalLinks.getStyle().set("flex-wrap", "wrap");
 
                 for (String document : java.util.List.of(
-                                "privacy",
-                                "company",
-                                "accessibility")) {
+        "privacy",
+        "company",
+        "complaints",
+        "accessibility")) {
                         legalLinks.add(
                                         new RouterLink(
                                                         getTranslation(
