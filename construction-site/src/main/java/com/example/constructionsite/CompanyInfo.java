@@ -18,11 +18,11 @@ public final class CompanyInfo {
     public static final String OIB = "88788177064";
     public static final String REGISTRY = "Trgovački sud u Bjelovaru, MBS: 010146332";
 
-    public static final String CAPITAL = "1 EUR, uplaćen u cijelosti / fully paid";
+    public static final String CAPITAL = "1 €, uplaćen u cijelosti";
 
     public static final String BANK = "Raiffeisenbank Austria d.d., Zagreb, Magazinska cesta 69, "
             + "IBAN: HR7224840081135438470";
-    public static final String MANAGEMENT = "Davor Novak, direktor";
+    public static final String MANAGEMENT = "Davor Novak, Direktor";
 
     // Address split into two lines so it can be displayed on two rows
     // wherever it's shown (footer, contact page). ADDRESS below is the
