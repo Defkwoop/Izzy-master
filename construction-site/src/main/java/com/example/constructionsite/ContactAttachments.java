@@ -1,6 +1,5 @@
 package com.example.constructionsite;
 
-import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
@@ -10,10 +9,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
-
-import javax.imageio.ImageIO;
-import javax.imageio.ImageReader;
-import javax.imageio.stream.MemoryCacheImageInputStream;
 
 import com.vaadin.flow.component.upload.Receiver;
 
@@ -121,30 +116,30 @@ final class ContactAttachments implements Receiver, Serializable {
     }
 
     synchronized List<MailService.UploadedAttachment> collect() {
-    List<MailService.UploadedAttachment> result =
-            new ArrayList<>();
+        List<MailService.UploadedAttachment> result
+                = new ArrayList<>();
 
-    for (ByteArrayOutputStream bytes : files.values()) {
-        ImageSanitizer.CleanImage image =
-                validateImage(bytes.toByteArray());
+        for (ByteArrayOutputStream bytes : files.values()) {
+            ImageSanitizer.CleanImage image
+                    = validateImage(bytes.toByteArray());
 
-        result.add(new MailService.UploadedAttachment(
-                "photo-" + UUID.randomUUID()
-                        + image.extension(),
-                image.contentType(),
-                image.data()
-        ));
+            result.add(new MailService.UploadedAttachment(
+                    "photo-" + UUID.randomUUID()
+                    + image.extension(),
+                    image.contentType(),
+                    image.data()
+            ));
+        }
+
+        return List.copyOf(result);
     }
 
-    return List.copyOf(result);
-}
-
-static ImageSanitizer.CleanImage validateImage(byte[] data) {
-    return ImageSanitizer.clean(
-            data,
-            MAX_FILE_BYTES,
-            MAX_PIXELS,
-            false
-    );
-}
+    static ImageSanitizer.CleanImage validateImage(byte[] data) {
+        return ImageSanitizer.clean(
+                data,
+                MAX_FILE_BYTES,
+                MAX_PIXELS,
+                false
+        );
+    }
 }
