@@ -161,11 +161,21 @@ public class Project {
                 && imageContentType != null;
     }
 
-    public void setImage(String fileName, String contentType, byte[] data) {
-        this.imageFileName = fileName;
-        this.imageContentType = contentType;
-        this.imageData = data;
-    }
+public void setImage(
+        String fileName,
+        String contentType,
+        byte[] data) {
+
+    ImageSanitizer.CleanImage image =
+            ImageSanitizer.forProject(data);
+
+    this.imageFileName =
+            "project-" + java.util.UUID.randomUUID()
+                    + image.extension();
+
+    this.imageContentType = image.contentType();
+    this.imageData = image.data();
+}
 
     public void clearImage() {
         this.imageFileName = null;

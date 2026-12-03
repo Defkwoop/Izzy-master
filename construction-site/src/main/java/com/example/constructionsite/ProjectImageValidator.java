@@ -25,6 +25,7 @@ final class ProjectImageValidator {
                     "Project images must be 5 MB or smaller."
             );
         }
+        ImageSanitizer.forProject(data);
 
         if (startsWith(
                 data,

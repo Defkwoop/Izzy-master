@@ -121,97 +121,30 @@ final class ContactAttachments implements Receiver, Serializable {
     }
 
     synchronized List<MailService.UploadedAttachment> collect() {
-        List<MailService.UploadedAttachment> result
-                = new ArrayList<>();
+    List<MailService.UploadedAttachment> result =
+            new ArrayList<>();
 
-        for (ByteArrayOutputStream bytes : files.values()) {
-            byte[] data = bytes.toByteArray();
-            String mimeType = validateImage(data);
+    for (ByteArrayOutputStream bytes : files.values()) {
+        ImageSanitizer.CleanImage image =
+                validateImage(bytes.toByteArray());
 
-            String filename = "photo-" + UUID.randomUUID()
-                    + ("image/png".equals(mimeType)
-                    ? ".png"
-                    : ".jpg");
-
-            result.add(
-                    new MailService.UploadedAttachment(
-                            filename,
-                            mimeType,
-                            data
-                    )
-            );
-        }
-
-        return List.copyOf(result);
+        result.add(new MailService.UploadedAttachment(
+                "photo-" + UUID.randomUUID()
+                        + image.extension(),
+                image.contentType(),
+                image.data()
+        ));
     }
 
-    static String validateImage(byte[] data) {
-        if (data == null
-                || data.length == 0
-                || data.length > MAX_FILE_BYTES) {
-            throw new IllegalArgumentException(
-                    "Invalid photo size"
-            );
-        }
+    return List.copyOf(result);
+}
 
-        try (MemoryCacheImageInputStream input
-                = new MemoryCacheImageInputStream(
-                        new ByteArrayInputStream(data)
-                )) {
-            var readers = ImageIO.getImageReaders(input);
-
-            if (!readers.hasNext()) {
-                throw new IllegalArgumentException(
-                        "Invalid photo"
-                );
-            }
-
-            ImageReader reader = readers.next();
-
-            try {
-                String format = reader.getFormatName();
-
-                if (!"png".equalsIgnoreCase(format)
-                        && !"jpeg".equalsIgnoreCase(format)) {
-                    throw new IllegalArgumentException(
-                            "Only JPEG and PNG are supported"
-                    );
-                }
-
-                reader.setInput(input, true, true);
-
-                int width = reader.getWidth(0);
-                int height = reader.getHeight(0);
-
-                if (width <= 0
-                        || height <= 0
-                        || (long) width * height > MAX_PIXELS) {
-                    throw new IllegalArgumentException(
-                            "Photo dimensions exceed limit"
-                    );
-                }
-
-                var decoded = reader.read(0);
-
-                if (decoded == null) {
-                    throw new IllegalArgumentException(
-                            "Invalid photo"
-                    );
-                }
-
-                decoded.flush();
-
-                return "png".equalsIgnoreCase(format)
-                        ? "image/png"
-                        : "image/jpeg";
-            } finally {
-                reader.dispose();
-            }
-        } catch (IOException exception) {
-            throw new IllegalArgumentException(
-                    "Invalid photo",
-                    exception
-            );
-        }
-    }
+static ImageSanitizer.CleanImage validateImage(byte[] data) {
+    return ImageSanitizer.clean(
+            data,
+            MAX_FILE_BYTES,
+            MAX_PIXELS,
+            false
+    );
+}
 }
