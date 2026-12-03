@@ -17,9 +17,7 @@ import javax.imageio.plugins.jpeg.JPEGImageWriteParam;
 import javax.imageio.stream.MemoryCacheImageInputStream;
 import javax.imageio.stream.MemoryCacheImageOutputStream;
 
-import com.drew.imaging.ImageMetadataReader;
 import com.drew.imaging.ImageProcessingException;
-import com.drew.metadata.exif.ExifIFD0Directory;
 
 final class ImageSanitizer {
 
@@ -32,6 +30,7 @@ final class ImageSanitizer {
             byte[] data,
             String contentType,
             String extension) {
+
     }
 
     static CleanImage forProject(byte[] data) {
@@ -75,8 +74,8 @@ final class ImageSanitizer {
             String format = reader.getFormatName()
                     .toLowerCase(Locale.ROOT);
 
-            boolean supported =
-                    format.equals("jpeg")
+            boolean supported
+                    = format.equals("jpeg")
                     || format.equals("jpg")
                     || format.equals("png")
                     || (allowWebp && format.equals("webp"));
@@ -102,7 +101,7 @@ final class ImageSanitizer {
                         + MAX_SIDE + " pixels per side.");
             }
 
-            int orientation = readOrientation(data);
+            int orientation = readOrientation(data, format);
 
             decoded = reader.read(0);
 
@@ -152,32 +151,10 @@ final class ImageSanitizer {
         }
     }
 
-    private static int readOrientation(byte[] data)
+    private static int readOrientation(byte[] data, String format)
             throws IOException, ImageProcessingException {
 
-        var metadata = ImageMetadataReader.readMetadata(
-                new ByteArrayInputStream(data)
-        );
-
-        var directory = metadata.getFirstDirectoryOfType(
-                ExifIFD0Directory.class
-        );
-
-        Integer orientation = directory == null
-                ? null
-                : directory.getInteger(
-                        ExifIFD0Directory.TAG_ORIENTATION);
-
-        if (orientation == null) {
-            return 1;
-        }
-
-        if (orientation < 1 || orientation > 8) {
-            throw new IllegalArgumentException(
-                    "Invalid image orientation.");
-        }
-
-        return orientation;
+        return ImageOrientation.read(data, format);
     }
 
     private static BufferedImage copyOriented(
@@ -264,14 +241,14 @@ final class ImageSanitizer {
         }
 
         ImageWriter writer = writers.next();
-        ByteArrayOutputStream bytes =
-                new ByteArrayOutputStream();
+        ByteArrayOutputStream bytes
+                = new ByteArrayOutputStream();
 
         try (var output = new MemoryCacheImageOutputStream(bytes)) {
             writer.setOutput(output);
 
-            ImageWriteParam parameters =
-                    writer.getDefaultWriteParam();
+            ImageWriteParam parameters
+                    = writer.getDefaultWriteParam();
 
             if (!png && parameters.canWriteCompressed()) {
                 parameters.setCompressionMode(
