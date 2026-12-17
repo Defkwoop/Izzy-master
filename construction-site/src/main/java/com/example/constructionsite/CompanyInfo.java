@@ -30,7 +30,7 @@ public final class CompanyInfo {
     // full address as one string (e.g. building a maps query).
     public static final String ADDRESS_LINE_1 = "Berek 36,";
     public static final String ADDRESS_LINE_2 = "43232 Berek, Hrvatska";
-    public static final String ADDRESS = ADDRESS_LINE_1 + ", " + ADDRESS_LINE_2;
+    public static final String ADDRESS = ADDRESS_LINE_1 + " " + ADDRESS_LINE_2;
     public static final String PHONE = "+385 98 135 1621";
     public static final String EMAIL = "izzygradnja@gmail.com";
     public static final String HOURS = "8:00 - 16:00";

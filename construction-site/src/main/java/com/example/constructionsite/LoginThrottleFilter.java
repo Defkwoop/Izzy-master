@@ -62,6 +62,13 @@ final class LoginThrottleFilter extends OncePerRequestFilter {
             return;
         }
 
+        if ("/admin/register".equals(path)
+                || path.startsWith("/admin/register/")) {
+
+            response.setStatus(404);
+            return;
+        }
+
         if ("POST".equals(request.getMethod())
                 && "/login".equals(path)
                 && !protection.allowLogin(

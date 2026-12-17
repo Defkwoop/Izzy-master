@@ -1,305 +1,3 @@
-/* Accessible primary colors */
-html {
-  --lumo-primary-color: #a34700;
-  --lumo-primary-text-color: #a34700;
-  --lumo-primary-contrast-color: #fff;
-}
-
-.branding {
-  display: flex;
-  align-items: center;
-  text-decoration: none;
-}
-
-.brand-title {
-  font-weight: 700;
-}
-
-.nav-links {
-  flex-wrap: wrap;
-}
-
-.nav-links a:hover {
-  color: #ffb454;
-}
-
-.language-switch-btn:hover {
-  background-color: #a34700;
-  color: #fff;
-}
-
-/* Keyboard skip link */
-.skip-link {
-  position: absolute;
-  left: 1rem;
-  top: 0;
-  transform: translateY(-150%);
-  z-index: 2000;
-  padding: 0.8rem 1rem;
-  background: #fff;
-  color: #111827;
-}
-
-.skip-link:focus {
-  transform: translateY(0);
-}
-
-/* Visible keyboard focus */
-a:focus-visible,
-[tabindex]:focus-visible {
-  outline: 3px solid #005fcc;
-  outline-offset: 4px;
-}
-
-.header-bar a:focus-visible,
-.site-footer a:focus-visible {
-  outline-color: #fff;
-}
-
-.nav-links a,
-.legal-links a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-}
-
-/* Footer legal links */
-.legal-links {
-  flex-wrap: wrap;
-  gap: 0.5rem 1.5rem;
-  max-width: 1200px;
-}
-
-.legal-links a {
-  color: #fff;
-  text-decoration: underline;
-}
-
-.footer-column h2 {
-  color: #fff;
-  font-size: 1.1em;
-  margin: 0 0 0.5em;
-}
-
-/* Legal pages */
-.legal-view {
-  max-width: 900px;
-  margin: 0 auto;
-  padding: clamp(1rem, 4vw, 2.5rem);
-  overflow-wrap: anywhere;
-}
-
-.policy-text {
-  white-space: pre-line;
-}
-
-/* Map replacement */
-.contact-map-panel {
-  flex: 1 1 300px;
-  min-width: 0;
-  background: #f3f4f6;
-  border-radius: 8px;
-  padding: 1.5rem;
-  box-sizing: border-box;
-}
-
-.router-outlet {
-  min-width: 0;
-}
-
-/* Space beneath footer links for the floating contact button */
-.site-footer {
-  padding-bottom: 6rem;
-}
-
-@media (max-width: 600px) {
-  .quote-name-row {
-    flex-direction: column;
-  }
-
-  .nav-links {
-    justify-content: flex-start;
-    gap: 0.25rem 1rem;
-  }
-}
-
-/* Respect reduced-motion preferences */
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation: none !important;
-    transition: none !important;
-    scroll-behavior: auto !important;
-  }
-
-  .welcome-view {
-    background-attachment: scroll;
-  }
-}
-
-
-
-
-
-/* Overrides Vaadin's default Lumo theme variables with a construction-y palette */
-html {
-  --lumo-primary-color: #d9822b;
-  --lumo-primary-text-color: #d9822b;
-  --lumo-font-family: 'Segoe UI', Roboto, sans-serif;
-}
-
-/* ---------- Header bar (MainLayout.java) ---------- */
-.header-bar {
-  background-color: #1f2937;
-  color: white;
-  padding: 0.5em 1.5em;
-}
-
-.branding {
-  gap: 0.75em;
-}
-
-.brand-title {
-  font-size: 1.4em;
-  margin: 0;
-  color: white;
-}
-
-.language-switch-btn {
-  margin-left: 0.5em;
-  background-color: rgba(255, 255, 255, 0.15);
-  color: white;
-  border-radius: 999px;
-  font-weight: 600;
-}
-
-.language-switch-btn:hover {
-  background-color: rgba(217, 130, 43, 0.85);
-}
-
-.nav-links {
-  gap: 1.5em;
-}
-
-.nav-links a {
-  color: white;
-  text-decoration: none;
-  font-weight: 600;
-}
-
-.nav-links a:hover {
-  color: #d9822b;
-}
-
-/* ---------- WelcomeView.java: hero ---------- */
-.welcome-view {
-  /* background-image: url("/images/PozadinaV3.png"); */
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
-  background-attachment: fixed;
-  min-height: 100vh;
-  width: 100%;
-  text-align: center;
-  padding: 2em;
-  box-sizing: border-box;
-}
-
-.welcome-content {
-  background-color: rgba(0, 0, 0, 0.55);
-  color: white;
-  padding: 2.5em 3em;
-  border-radius: 12px;
-  max-width: 600px;
-  box-sizing: border-box;
-}
-
-.welcome-content h1 {
-  color: white;
-}
-
-.welcome-logo {
-  margin-bottom: 1em;
-}
-
-.tagline {
-  max-width: 500px;
-  color: #e5e7eb;
-}
-
-.hero-buttons {
-  gap: 1em;
-  margin-top: 1em;
-  flex-wrap: wrap;
-  justify-content: center;
-}
-
-.hero-secondary-btn {
-  background-color: rgba(255, 255, 255, 0.15);
-  color: white;
-  transition: background-color 0.2s ease, transform 0.15s ease;
-}
-
-.hero-secondary-btn:hover {
-  background-color: rgba(255, 255, 255, 0.32);
-}
-
-.hero-secondary-btn:active {
-  transform: scale(0.96);
-}
-
-/* ---------- WelcomeView.java: Featured Projects ---------- */
-.featured-projects {
-  padding: 4em 2em;
-  background-color: #f9fafb;
-}
-
-.featured-projects h2,
-.trusted-partners h2 {
-  margin-bottom: 0.25em;
-}
-
-/* ---------- WelcomeView.java: Trusted Partners ---------- */
-.trusted-partners {
-  padding: 3em 2em 4em;
-  background-color: white;
-}
-
-.partner-logos {
-  gap: 2em;
-  flex-wrap: wrap;
-  justify-content: center;
-  margin-top: 1.5em;
-}
-
-.partner-logo {
-  background-color: #e5e7eb;
-  color: #6b7280;
-  font-weight: 600;
-  padding: 1.2em 2em;
-  border-radius: 8px;
-  min-width: 140px;
-  text-align: center;
-}
-
-/* ---------- Shared project card style (Welcome + Projects) ---------- */
-.project-cards {
-  flex-wrap: wrap;
-  gap: 1.5em;
-  justify-content: center;
-  margin: 1.5em 0;
-  overflow: hidden;
-}
-/*.project-card-image {
-  width: calc(100% + 2.4em);
-  height: 180px;
-  object-fit: cover;
-  margin: -1.2em -1.2em 0.5em;
-}
-  */
-
-/* ---------- Secured project administration ---------- */
 .admin-auth-view {
   min-height: 100vh;
   width: 100%;
@@ -379,159 +77,6 @@ html {
   background: rgba(255, 255, 255, 0.12);
 }
 
-.project-card {
-  background: white;
-  border: 1px solid #e5e7eb;
-  border-radius: 8px;
-  padding: 1.2em;
-  width: 280px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-}
-
-/* ---------- ProjectsView.java ---------- */
-.projects-view {
-  padding: 2em;
-  max-width: 1200px;
-  margin: 0 auto;
-  box-sizing: border-box;
-}
-
-.project-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 1.5em;
-  width: 100%;
-}
-
-.services-section {
-  margin-top: 3em;
-}
-
-.service-list {
-  columns: 2;
-  gap: 2em;
-  padding-left: 1.2em;
-}
-
-.service-list li {
-  margin-bottom: 0.5em;
-  break-inside: avoid;
-}
-
-/* ---------- ContactView.java ---------- */
-.contact-view {
-  padding: 2em;
-  width: 100%;
-  max-width: 1100px;
-  margin: 0 auto;
-  box-sizing: border-box;
-}
-
-.contact-header {
-  justify-content: space-between;
-  margin-bottom: 1.5em;
-  flex-wrap: wrap;
-  gap: 1em;
-}
-
-.contact-info-map {
-  gap: 2em;
-  flex-wrap: wrap;
-  align-items: stretch;
-}
-
-.contact-info-panel {
-  flex: 1 1 300px;
-  background-color: #f9fafb;
-  border-radius: 8px;
-  padding: 1.5em;
-  box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-start;
-}
-
-.contact-map {
-  flex: 1 1 400px;
-  min-height: 340px;
-  width: 100%;
-  border: 0;
-  border-radius: 8px;
-  box-sizing: border-box;
-}
-
-.contact-form {
-  margin-top: 1em;
-  width: 100%;
-  max-width: 400px;
-  box-sizing: border-box;
-}
-
-.contact-upload {
-  width: 100%;
-  margin: 0.5em 0;
-}
-
-/* ---------- MainLayout.java: footer ---------- */
-.site-footer {
-  background-color: #1f2937;
-  color: #d1d5db;
-  padding: 2em 1.5em 1.5em;
-  width: 100%;
-  box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-
-.footer-columns {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 2em;
-  justify-content: space-between;
-  width: 100%;
-  max-width: 1200px;
-}
-
-.footer-column {
-  min-width: 200px;
-  flex: 1 1 200px;
-}
-
-.footer-column h4 {
-  color: white;
-  margin: 0 0 0.5em 0;
-}
-
-.footer-column p {
-  margin: 0.2em 0;
-  font-size: 0.9em;
-}
-
-.footer-copyright {
-  margin-top: 0.5em;
-  color: #9ca3af;
-  font-size: 0.85em;
-}
-
-/* ---------- MainLayout.java: floating contact button ---------- */
-.floating-contact-btn {
-  position: fixed !important;
-  bottom: 24px !important;
-  right: 24px !important;
-  left: auto !important;
-  top: auto !important;
-  z-index: 1000;
-  width: fit-content;
-}
-
-.floating-contact-btn vaadin-button {
-  border-radius: 999px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
-}
-
-/* ---------- Responsive / mobile-friendly rules ---------- */
-
 @media (max-width: 1100px) {
   .admin-workspace {
     flex-direction: column;
@@ -549,115 +94,6 @@ html {
     width: 100%;
     min-width: 0;
     max-width: none;
-  }
-}
-
-@media (max-width: 900px) {
-  .welcome-content {
-    max-width: 90%;
-    padding: 2em;
-  }
-
-  .project-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-
-  .service-list {
-    columns: 1;
-  }
-
-  .contact-map {
-    min-height: 260px;
-  }
-}
-
-@media (max-width: 600px) {
-  .header-bar {
-    flex-direction: column;
-    align-items: flex-start;
-    padding: 0.75em 1em;
-  }
-
-  .branding {
-    width: 100%;
-  }
-
-  .branding:hover {
-  opacity: 0.75;
-  }
-
-  .brand-title {
-    font-size: 1.1em;
-  }
-
-  .nav-links {
-    width: 100%;
-    gap: 0;
-    justify-content: space-between;
-    margin-top: 0.5em;
-  }
-
-  .welcome-view {
-    background-attachment: scroll;
-    padding: 1.5em 1em;
-  }
-
-  .welcome-content {
-    padding: 1.5em;
-    max-width: 100%;
-  }
-
-  .welcome-content h1 {
-    font-size: 1.5em;
-  }
-
-  .welcome-logo {
-    width: 140px !important;
-  }
-
-  .hero-buttons {
-    flex-direction: column;
-    width: 100%;
-  }
-
-  .project-cards {
-    flex-direction: column;
-  }
-
-  .project-card {
-    width: 100%;
-    box-sizing: border-box;
-  }
-
-  .project-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .projects-view,
-  .contact-view {
-    padding-left: 1em;
-    padding-right: 1em;
-  }
-
-  .contact-form {
-    width: 100%;
-  }
-
-  .site-footer {
-    font-size: 0.85em;
-    padding: 1.5em 1em 1em;
-  }
-
-  .footer-columns {
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-    gap: 1.5em;
-  }
-
-  .floating-contact-btn {
-    bottom: 16px !important;
-    right: 16px !important;
   }
 }
 
@@ -702,36 +138,640 @@ html {
   padding: 1.5rem;
 }
 
-/* Keep accessibility overrides after the original theme rules. */
+
 html {
-  --lumo-primary-color: #a34700;
-  --lumo-primary-text-color: #a34700;
-  --lumo-primary-contrast-color: #fff;
+    --ink: #1f2937;
+    --rust: #a34700;
+    --line: #dededb;
+
+    --lumo-primary-color: var(--rust);
+    --lumo-primary-text-color: var(--rust);
+    --lumo-primary-contrast-color: white;
+    --lumo-font-family: "Segoe UI", Arial, sans-serif;
+
+    scroll-padding-bottom: 6rem;
 }
 
-.nav-links a:hover {
-  color: #ffb454;
+.iz-site {
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    background: #faf9f6;
+    color: var(--ink);
+    line-height: 1.55;
 }
 
-.language-switch-btn:hover {
-  background-color: #a34700;
-  color: #fff;
+.iz-site * {
+    box-sizing: border-box;
+    min-width: 0;
 }
 
-.site-footer {
-  padding-bottom: 6rem;
+#main-content {
+    flex: 1;
 }
 
-@media (max-width: 600px) {
-  .nav-links {
+/* Accessibility */
+
+.skip-link {
+    position: fixed;
+    top: -10rem;
+    left: 1rem;
+    background: white;
+    padding: 1rem;
+    z-index: 2000;
+}
+
+.skip-link:focus {
+    top: 1rem;
+}
+
+:focus-visible {
+    outline: 3px solid #005bbc;
+    outline-offset: 3px;
+}
+
+/* Links and primary actions */
+
+.iz-site a {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.iz-site a:hover {
+    color: #743300;
+}
+
+.iz-site .iz-cta,
+.iz-site .iz-cta:visited {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 46px;
+    background: var(--rust);
+    color: white;
+    padding: .7rem 1.35rem;
+    text-decoration: none;
+    border-radius: 7px;
+}
+
+.iz-site .iz-cta:hover {
+    background: #7d3700;
+    color: white;
+}
+
+/* Header and footer */
+
+.iz-top,
+.iz-foot {
+    background: var(--ink);
+    color: white;
+}
+
+.iz-top a,
+.iz-foot a,
+.iz-top vaadin-button,
+.iz-foot vaadin-button {
+    color: white;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    margin: 0;
+}
+
+.iz-top a:hover,
+.iz-foot a:hover,
+.iz-top vaadin-button:hover,
+.iz-foot vaadin-button:hover {
+    color: #ffbf78;
+}
+
+:is(.iz-top, .iz-foot) :focus-visible {
+    outline-color: white;
+}
+
+.iz-bar,
+.iz-line,
+.iz-page {
+    width: min(92%, 1200px);
+    margin: auto;
+}
+
+.iz-bar,
+.iz-line,
+#iz-nav,
+.iz-brand,
+.iz-actions,
+.iz-band,
+.iz-section {
+    display: flex;
+    align-items: center;
+    gap: 1.35rem;
     flex-wrap: wrap;
-    justify-content: flex-start;
-    gap: 0.25rem 1rem;
-  }
 }
+
+.iz-bar {
+    min-height: 76px;
+    padding: 10px 0;
+}
+
+.iz-top a {
+    text-decoration: none;
+}
+
+.iz-bar .iz-brand {
+    margin-right: auto;
+    gap: .65rem;
+    font-size: 1.18rem;
+    font-weight: 800;
+    flex-wrap: nowrap;
+}
+
+.iz-brand img {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+}
+
+.iz-top vaadin-button,
+.iz-foot vaadin-button {
+    background: transparent;
+    padding: 0 .4rem;
+}
+
+.iz-bar > vaadin-button {
+    order: 1;
+}
+
+.iz-bar > .iz-cta {
+    order: 2;
+}
+
+#iz-nav a[aria-current] {
+    box-shadow: inset 0 -3px #ffae5e;
+}
+
+.iz-bar .iz-menu,
+.iz-dock {
+    display: none;
+}
+
+.iz-foot {
+    padding: 1.2rem 0;
+    font-size: .95rem;
+}
+
+.iz-line {
+    justify-content: space-between;
+    gap: .3rem 1.3rem;
+}
+
+.iz-line + .iz-line {
+    border-top: 1px solid #495466;
+    margin-top: .7rem;
+    padding-top: .7rem;
+}
+
+.iz-foot vaadin-button {
+    text-decoration: underline;
+}
+
+/* Public page typography */
+
+.iz-page {
+    padding: clamp(1.3rem, 3vw, 3rem) 0;
+}
+
+.iz-page :is(h1, h2, h3, p) {
+    margin: 0;
+    color: var(--ink);
+    overflow-wrap: anywhere;
+}
+
+.iz-page :is(h1, h2, h3) {
+    line-height: 1.12;
+    text-wrap: balance;
+    letter-spacing: -.025em;
+    font-weight: 750;
+}
+
+.iz-page h1 {
+    font-size: clamp(2rem, 4vw, 3.55rem);
+}
+
+.iz-page h2 {
+    font-size: clamp(1.5rem, 2.6vw, 2.1rem);
+}
+
+.iz-page h3,
+.iz-card h2 {
+    font-size: 1.22rem;
+}
+
+.iz-page p {
+    color: #374151;
+}
+
+.iz-page > p {
+    margin: .75rem 0 1.7rem;
+    font-size: 1.12rem;
+}
+
+/* Homepage */
+
+.iz-hero,
+.iz-columns {
+    display: grid;
+    grid-template-columns: 1fr 1.09fr;
+    align-items: center;
+    gap: clamp(1.4rem, 4vw, 4rem);
+}
+
+.iz-hero {
+    margin-bottom: 2.6rem;
+}
+
+.iz-intro {
+    display: grid;
+    gap: 1.3rem;
+}
+
+.iz-intro > span {
+    letter-spacing: .11em;
+    font-weight: 750;
+    font-size: .8rem;
+}
+
+.iz-intro p {
+    font-size: 1.15rem;
+    max-width: 43ch;
+}
+
+.iz-hero img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1.55;
+    object-fit: cover;
+    border-radius: 12px;
+}
+
+/* Service and project cards */
+
+.iz-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.2rem;
+    margin-top: 1.25rem;
+}
+
+.iz-service,
+.iz-card,
+.iz-form,
+.iz-info,
+.iz-side .consent-google-map {
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: 11px;
+}
+
+.iz-service {
+    display: flex;
+    gap: 1rem;
+    padding: 1.4rem;
+    align-items: center;
+}
+
+.iz-service vaadin-icon {
+    width: 34px;
+    height: 34px;
+    color: var(--rust);
+    flex: none;
+}
+
+.iz-detail p {
+    margin-top: .4rem;
+}
+
+.iz-section,
+.iz-band {
+    justify-content: space-between;
+    margin-top: 2.6rem;
+}
+
+.iz-band {
+    background: #eeeae4;
+    border-radius: 10px;
+    padding: 1.6rem;
+}
+
+.iz-card {
+    display: flex;
+    flex-direction: column;
+    position: relative;
+}
+
+.iz-card img {
+    cursor: zoom-in;
+    width: 100%;
+    height: 220px;
+    object-fit: cover;
+    border-radius: 10px 10px 0 0;
+}
+
+.iz-copy {
+    padding: 1.15rem;
+    display: flex;
+    flex-direction: column;
+    gap: .65rem;
+    flex: 1;
+}
+
+.iz-copy p {
+    white-space: pre-line;
+}
+
+.iz-zoom {
+    align-self: flex-start;
+    background: none;
+    padding: 0;
+    color: var(--rust);
+    text-decoration: underline;
+    margin: auto 0 0;
+    min-height: 44px;
+}
+
+.iz-large {
+    display: block;
+    width: 100%;
+    max-height: 70dvh;
+    object-fit: contain;
+}
+
+/* Contact page */
+
+.iz-columns {
+    grid-template-columns:
+        minmax(0, 1.65fr)
+        minmax(0, 1fr);
+
+    align-items: start;
+    gap: 1.5rem;
+}
+
+.iz-form,
+.iz-info,
+.iz-side {
+    display: grid;
+    gap: .9rem;
+}
+
+.iz-form,
+.iz-info {
+    padding: clamp(1.1rem, 3vw, 2rem);
+}
+
+.iz-form > *,
+.iz-form vaadin-upload {
+    width: 100%;
+    margin: 0;
+}
+
+.iz-form vaadin-text-area {
+    min-height: 9rem;
+}
+
+.iz-form :is(vaadin-text-field,
+             vaadin-email-field,
+             vaadin-text-area)::part(input-field) {
+    background: #fff;
+    border: 1px solid #747c86;
+    min-height: 44px;
+}
+
+.iz-form :is(vaadin-text-field,
+             vaadin-email-field,
+             vaadin-text-area)::part(label) {
+    color: var(--ink);
+    font-weight: 600;
+}
+
+.iz-form :is(vaadin-text-field,
+             vaadin-email-field,
+             vaadin-text-area):focus-within::part(input-field) {
+    outline: 2px solid #005bbc;
+    outline-offset: 1px;
+}
+
+.iz-form vaadin-button {
+    min-height: 48px;
+}
+
+.iz-form p {
+    font-size: .96rem;
+}
+
+.iz-form [role=alert] {
+    color: #a4141a;
+    font-weight: 600;
+}
+
+.iz-form [role=status] {
+    color: #136239;
+    font-weight: 600;
+}
+
+.iz-form p:empty {
+    margin-top: -.9rem;
+}
+
+.iz-info h3 {
+    border-top: 1px solid var(--line);
+    padding-top: 1rem;
+}
+
+.iz-info a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+}
+
+.iz-info a[href^="tel"] {
+    font-size: 1.4rem;
+}
+
+.iz-side :is(.consent-google-map,
+             .consent-map-placeholder) {
+    min-height: 0;
+}
+
+.consent-map-placeholder {
+    gap: 1rem;
+}
+
+/* Legal pages */
+
+.legal-view {
+    width: 92% !important;
+    max-width: 850px;
+    margin: auto;
+    padding-block: 2rem;
+    overflow-wrap: anywhere;
+}
+
+.policy-text {
+    white-space: pre-line;
+}
+
+/* Tablet */
+
+@media (max-width: 980px) {
+
+    .iz-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .iz-bar {
+        gap: .65rem;
+    }
+
+    .iz-bar > .iz-cta {
+        display: none;
+    }
+}
+
+/* Mobile */
+
+@media (max-width: 760px) {
+
+    .iz-grid,
+    .iz-hero,
+    .iz-columns {
+        grid-template-columns: 1fr;
+    }
+
+    .iz-bar {
+        min-height: 62px;
+        gap: .45rem;
+    }
+
+    .iz-bar .iz-brand {
+        font-size: 1rem;
+        flex: 1;
+        line-height: 1.12;
+    }
+
+    .iz-brand img {
+        width: 39px;
+        height: 39px;
+    }
+
+    .iz-bar .iz-menu {
+        display: inline-flex;
+        min-width: 44px;
+    }
+
+    #iz-nav {
+        display: none;
+        order: 3;
+        flex-basis: 100%;
+    }
+
+    #iz-nav.opened {
+        display: flex;
+        gap: .3rem 1.3rem;
+    }
+
+    .iz-service,
+    .iz-band {
+        padding: 1.1rem;
+    }
+
+    .iz-hero,
+    .iz-section,
+    .iz-band {
+        gap: 1.05rem;
+    }
+
+    .iz-hero {
+        margin-bottom: 1.8rem;
+    }
+
+    .iz-intro {
+        gap: .95rem;
+    }
+
+    .iz-actions,
+    .iz-line {
+        gap: .6rem 1.2rem;
+    }
+
+    .iz-section,
+    .iz-band {
+        margin-top: 1.8rem;
+    }
+
+    .iz-foot .iz-line:first-child {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .iz-band .iz-cta,
+    .iz-actions .iz-cta {
+        width: 100%;
+    }
+
+    .iz-side {
+        margin-top: .3rem;
+    }
+
+    .iz-form vaadin-upload [slot="drop-label"],
+    .iz-form vaadin-upload [slot="drop-label-icon"] {
+        display: none;
+    }
+
+    .iz-form vaadin-upload::part(primary-buttons) {
+        flex-wrap: wrap;
+    }
+}
+
+/* Mobile bottom contact controls */
+
+@media (max-width: 760px) and (min-height: 490px) {
+
+    .iz-site:has(.iz-page:not(.iz-contact)) .iz-dock {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        position: sticky;
+        bottom: 0;
+        background: white;
+        z-index: 5;
+        box-shadow: 0 -1px 5px #0001;
+        padding: .65rem 4%
+                 calc(.65rem + env(safe-area-inset-bottom));
+    }
+
+    .iz-dock a {
+        display: flex;
+        flex: 1;
+        min-height: 46px;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+    }
+}
+
+/* Reduced motion accessibility */
 
 @media (prefers-reduced-motion: reduce) {
-  .welcome-view {
-    background-attachment: scroll;
-  }
+
+    *,
+    *::before,
+    *::after {
+        animation: none !important;
+        transition: none !important;
+        scroll-behavior: auto !important;
+    }
 }

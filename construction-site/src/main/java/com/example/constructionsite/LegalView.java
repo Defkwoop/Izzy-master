@@ -117,6 +117,7 @@ public class LegalView extends VerticalLayout
                 getTranslation("legal.cookies.intro")));
 
         translatedSection("legal.cookies.session");
+        translatedSection("iz.security");
         translatedSection("legal.cookies.preferences");
         translatedSection("legal.cookies.external");
     }
