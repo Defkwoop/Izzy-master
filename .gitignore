@@ -14,3 +14,5 @@
 construction-site/src/main/frontend/generated/
 **/.env.*
 !**/.env.example
+construction-site/target/maven-status/maven-compiler-plugin/compile/default-compile/inputFiles.lst
+construction-site/src/main/bundles/prod.bundle
