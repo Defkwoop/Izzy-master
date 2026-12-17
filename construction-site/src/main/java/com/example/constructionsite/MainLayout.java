@@ -1,249 +1,243 @@
 package com.example.constructionsite;
 
-import java.util.Locale;
+import com.vaadin.flow.component.*;
+import com.vaadin.flow.component.button.Button;
+import com.vaadin.flow.component.html.*;
+import com.vaadin.flow.component.icon.VaadinIcon;
+import com.vaadin.flow.router.*;
+import com.vaadin.flow.server.auth.AnonymousAllowed;
+import static com.example.constructionsite.Site.*;
 
+import com.vaadin.flow.server.VaadinSession;
+import com.vaadin.flow.spring.security.AuthenticationContext;
 import org.springframework.security.core.userdetails.UserDetails;
 
-import com.vaadin.flow.component.HasElement;
-import com.vaadin.flow.component.UI;
-import com.vaadin.flow.component.button.Button;
-import com.vaadin.flow.component.button.ButtonVariant;
-import com.vaadin.flow.component.html.Anchor;
-import com.vaadin.flow.component.html.Div;
-import com.vaadin.flow.component.html.H2;
-import com.vaadin.flow.component.html.Image;
-import com.vaadin.flow.component.html.Paragraph;
-import com.vaadin.flow.component.html.Span;
-import com.vaadin.flow.component.icon.Icon;
-import com.vaadin.flow.component.icon.VaadinIcon;
-import com.vaadin.flow.component.orderedlayout.FlexComponent;
-import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
-import com.vaadin.flow.component.orderedlayout.VerticalLayout;
-import com.vaadin.flow.router.AfterNavigationEvent;
-import com.vaadin.flow.router.AfterNavigationObserver;
-import com.vaadin.flow.router.RouteParameters;
-import com.vaadin.flow.router.RouterLayout;
-import com.vaadin.flow.router.RouterLink;
-import com.vaadin.flow.server.VaadinSession;
-import com.vaadin.flow.server.auth.AnonymousAllowed;
-import com.vaadin.flow.spring.security.AuthenticationContext;
-
-/**
- * Shared page shell: see-through header (logo + nav + language toggle) fixed to
- * the top, routed page content in the middle, a multi-column footer, and a
- * floating "Contact" button - all present on every page.
- */
 @AnonymousAllowed
-public class MainLayout extends VerticalLayout
+public class MainLayout extends Div
         implements RouterLayout, AfterNavigationObserver {
 
-    private final Div routerOutlet = new Div();
-    private final AuthenticationContext authenticationContext;
+    private final Div outlet = new Div();
+    private final Div nav = new Div();
 
-    public MainLayout(
-            AuthenticationContext authenticationContext) {
-        this.authenticationContext = authenticationContext;
-        setSizeFull();
-        setPadding(false);
-        setSpacing(false);
+    private final Button menu =
+            new Button(VaadinIcon.MENU.create());
 
-        Anchor skip = new Anchor(
+    public MainLayout(AuthenticationContext auth) {
+
+        addClassName("iz-site");
+
+        var skip = new Anchor(
                 "#main-content",
-                getTranslation("accessibility.skip"));
+                t("accessibility.skip")
+        );
+
         skip.addClassName("skip-link");
-        skip.getElement().setAttribute("router-ignore", "");
-        skip.getElement().executeJs("""
-        this.addEventListener("click", event => {
-            event.preventDefault();
 
-            const target = document.getElementById("main-content");
+        skip.getElement().setAttribute(
+                "router-ignore", ""
+        );
 
-            if (target) {
-                target.focus({ preventScroll: true });
-                target.scrollIntoView({ block: "start" });
-            }
-        });
-        """);
+        skip.getElement().executeJs(
+                "this.onclick=e=>{e.preventDefault();"
+                + "const m=document.getElementById('main-content');"
+                + "m.focus();m.scrollIntoView()}"
+        );
 
-        add(skip, buildHeader());
+        outlet.setId("main-content");
 
-        routerOutlet.addClassName("router-outlet");
-        routerOutlet.setId("main-content");
-        routerOutlet.getElement().setAttribute("role", "main");
-        routerOutlet.getElement().setAttribute("tabindex", "-1");
-        routerOutlet.setWidthFull();
-        add(routerOutlet);
-        setFlexGrow(1, routerOutlet);
+        outlet.getElement()
+                .setAttribute("role", "main")
+                .setAttribute("tabindex", "-1");
 
-        add(buildFooter());
-        add(CookieConsent.getCurrent());
-        add(buildFloatingContactButton());
-    }
+        var brand = new RouterLink(
+                "",
+                WelcomeView.class
+        );
 
-    @Override
-    public void showRouterLayoutContent(HasElement content) {
-        routerOutlet.getElement().removeAllChildren();
-        routerOutlet.getElement().appendChild(
-                content.getElement());
-    }
+        brand.add(
+                new Image("/images/izzy-128.png", ""),
+                new Span(CompanyInfo.NAME)
+        );
 
-    @Override
-    public void afterNavigation(AfterNavigationEvent event) {
-        UI.getCurrent().getPage().executeJs(
-                "document.documentElement.lang = $0",
-                UI.getCurrent().getLocale().getLanguage());
-    }
+        brand.addClassName("iz-brand");
 
-    private HorizontalLayout buildHeader() {
-        Image logo = new Image(
-                "/images/IzzyW2.png",
-                "Izzy Gradnja Novak Logo");
-        logo.setHeight("40px");
+        nav.setId("iz-nav");
 
-        Span title = new Span(CompanyInfo.NAME);
-        title.addClassName("brand-title");
+        nav.getElement()
+                .setAttribute("role", "navigation")
+                .setAttribute(
+                        "aria-label",
+                        t("accessibility.navigation")
+                );
 
-        RouterLink branding = new RouterLink("", WelcomeView.class);
+        nav.add(
+                new RouterLink(
+                        t("nav.home"),
+                        WelcomeView.class
+                ),
+                new RouterLink(
+                        t("nav.projects"),
+                        ProjectsView.class
+                ),
+                new RouterLink(
+                        t("nav.contact"),
+                        ContactView.class
+                )
+        );
 
-        branding.add(logo, title);
-        branding.addClassName("branding");
+        if (auth.getAuthenticatedUser(
+                UserDetails.class).isPresent()) {
 
-        // The company name already supplies the link's accessible text.
-        logo.setAlt("");
-
-        RouterLink homeLink = new RouterLink(getTranslation("nav.home"), WelcomeView.class);
-        RouterLink projectsLink = new RouterLink(getTranslation("nav.projects"), ProjectsView.class);
-        RouterLink contactLink = new RouterLink(getTranslation("nav.contact"), ContactView.class);
-
-        Button languageButton = new Button(getTranslation("language.switch"));
-        languageButton.addClassName("language-switch-btn");
-        languageButton.addClickListener(e -> toggleLanguage());
-
-        HorizontalLayout nav = new HorizontalLayout(homeLink, projectsLink, contactLink, languageButton);
-        nav.setAlignItems(FlexComponent.Alignment.CENTER);
-        nav.addClassName("nav-links");
-        nav.getElement().setAttribute("role", "navigation");
-        nav.getElement().setAttribute(
-                "aria-label",
-                getTranslation("accessibility.navigation"));
-
-        if (authenticationContext
-                .getAuthenticatedUser(UserDetails.class)
-                .isPresent()) {
-
-            nav.add(new RouterLink("Admin", AdminView.class));
-
-            Button logoutButton = new Button(
-                    "Sign out",
-                    event -> authenticationContext.logout());
-            logoutButton.addClassName("admin-logout-btn");
-            nav.add(logoutButton);
-        }
-
-        HorizontalLayout header = new HorizontalLayout(branding, nav);
-        header.setWidthFull();
-        header.setAlignItems(FlexComponent.Alignment.CENTER);
-        header.setJustifyContentMode(FlexComponent.JustifyContentMode.BETWEEN);
-        header.addClassName("header-bar");
-        header.getElement().setAttribute("role", "banner");
-        return header;
-    }
-
-    /**
-     * Swaps the site language between English and Croatian. The choice is saved
-     * on the session (so it persists as you navigate) and the page is reloaded
-     * so every component re-reads its text via getTranslation(...) in the new
-     * language.
-     */
-    private void toggleLanguage() {
-        Locale current = UI.getCurrent().getLocale();
-        Locale newLocale = TranslationProvider.CROATIAN.getLanguage().equals(current.getLanguage())
-                ? TranslationProvider.ENGLISH
-                : TranslationProvider.CROATIAN;
-
-        VaadinSession.getCurrent().setLocale(newLocale);
-        UI.getCurrent().getPage().reload();
-    }
-
-    private VerticalLayout buildFooter() {
-        Div hoursColumn = footerColumn(getTranslation("footer.hours-title"),
-                getTranslation("footer.hours-days"), getTranslation("footer.hours-weekend"));
-        Div locationColumn = footerColumn(getTranslation("footer.location-title"),
-                CompanyInfo.ADDRESS_LINE_1, CompanyInfo.ADDRESS_LINE_2);
-        Div contactColumn = footerColumn(getTranslation("footer.contact-title"),
-                getTranslation("contact.phone") + ": " + CompanyInfo.PHONE,
-                getTranslation("contact.email") + ": " + CompanyInfo.EMAIL);
-
-        Div copyrightColumn = footerColumn(
-                CompanyInfo.LEGAL_NAME,
-                "© " + java.time.Year.now()
-                + " — " + getTranslation("footer.copyright"));
-
-        HorizontalLayout columns = new HorizontalLayout(hoursColumn, locationColumn, contactColumn,
-                copyrightColumn);
-        columns.addClassName("footer-columns");
-        columns.setWidthFull();
-
-        HorizontalLayout legalLinks = new HorizontalLayout();
-        legalLinks.addClassName("legal-links");
-        legalLinks.setWidthFull();
-        legalLinks.getStyle().set("flex-wrap", "wrap");
-
-        for (String document : java.util.List.of(
-                "privacy",
-                "company",
-                "complaints",
-                "accessibility")) {
-            legalLinks.add(
+            nav.add(
                     new RouterLink(
-                            getTranslation(
-                                    "legal." + document + ".title"),
-                            LegalView.class,
-                            new RouteParameters(
-                                    "document",
-                                    document)));
+                            "Admin",
+                            AdminView.class
+                    ),
+                    new Button(
+                            t("iz.out"),
+                            e -> auth.logout()
+                    )
+            );
         }
 
-        Button cookieSettings = new Button(
-                getTranslation("cookies.settings"),
-                event -> CookieConsent.getCurrent().openSettings());
+        menu.getElement()
+                .setAttribute("aria-label", t("iz.menu"))
+                .setAttribute("aria-controls", "iz-nav");
 
-        cookieSettings.addThemeVariants(
-                ButtonVariant.LUMO_TERTIARY);
-        cookieSettings.addClassName(
-                "cookie-settings-button");
+        menu.addClickListener(
+                e -> expand(!nav.hasClassName("opened"))
+        );
 
-        legalLinks.add(cookieSettings);
+        menu.addClassName("iz-menu");
 
-        VerticalLayout footer = new VerticalLayout(columns, legalLinks);
+        boolean hr = t("language.switch").equals("EN");
 
-        footer.setPadding(true);
-        footer.addClassName("site-footer");
-        footer.getElement().setAttribute(
-                "role",
-                "contentinfo");
+        var lang = new Button(
+                hr ? "HR / EN" : "EN / HR",
+                e -> {
+                    VaadinSession.getCurrent().setLocale(
+                            hr
+                                    ? TranslationProvider.ENGLISH
+                                    : TranslationProvider.CROATIAN
+                    );
 
-        return footer;
+                    UI.getCurrent().getPage().reload();
+                }
+        );
+
+        lang.getElement().setAttribute(
+                "aria-label",
+                hr
+                        ? "HR / EN — English"
+                        : "EN / HR — Hrvatski"
+        );
+
+        var top = box(
+                "iz-top",
+                box(
+                        "iz-bar",
+                        brand,
+                        lang,
+                        menu,
+                        nav,
+                        quote()
+                )
+        );
+
+        top.getElement().setAttribute(
+                "role", "banner"
+        );
+
+        var consent = CookieConsent.getCurrent();
+
+        var foot = box(
+                "iz-foot",
+                box(
+                        "iz-line",
+                        new Span(
+                                "© " + java.time.Year.now()
+                                + " " + CompanyInfo.LEGAL_NAME
+                        ),
+                        new Span(CompanyInfo.ADDRESS),
+                        phone(),
+                        mail()
+                ),
+                box(
+                        "iz-line",
+                        legal("privacy"),
+                        legal("company"),
+                        legal("complaints"),
+                        legal("accessibility"),
+                        new Button(
+                                t("cookies.settings"),
+                                e -> consent.openSettings()
+                        )
+                )
+        );
+
+        foot.getElement().setAttribute(
+                "role", "contentinfo"
+        );
+
+        Anchor call = phone();
+        call.setText(t("iz.call"));
+
+        add(
+                skip,
+                top,
+                outlet,
+                foot,
+                consent,
+                box("iz-dock", call, quote())
+        );
     }
 
-    private Div footerColumn(String heading, String... lines) {
-        Div column = new Div();
-        column.addClassName("footer-column");
-        column.add(new H2(heading));
-        for (String line : lines) {
-            column.add(new Paragraph(line));
-        }
-        return column;
+    private void expand(boolean open) {
+        nav.getClassNames().set("opened", open);
+
+        menu.getElement().setAttribute(
+                "aria-expanded",
+                Boolean.toString(open)
+        );
     }
 
-    private Div buildFloatingContactButton() {
-        Button contactButton = new Button(getTranslation("floating-contact.button"),
-                new Icon(VaadinIcon.PHONE));
-        contactButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY, ButtonVariant.LUMO_LARGE);
-        contactButton.addClickListener(e -> UI.getCurrent().navigate(ContactView.class));
+    @Override
+    public void showRouterLayoutContent(
+            HasElement content
+    ) {
+        outlet.getElement().removeAllChildren();
 
-        Div wrapper = new Div(contactButton);
-        wrapper.addClassName("floating-contact-btn");
-        return wrapper;
+        outlet.getElement().appendChild(
+                content.getElement()
+        );
+    }
+
+    @Override
+    public void afterNavigation(
+            AfterNavigationEvent event
+    ) {
+        expand(false);
+
+        String path = event.getLocation().getPath();
+
+        nav.getChildren()
+                .filter(RouterLink.class::isInstance)
+                .map(RouterLink.class::cast)
+                .forEach(a -> {
+                    if (a.getHref().equals(path)) {
+                        a.getElement().setAttribute(
+                                "aria-current", "page"
+                        );
+                    } else {
+                        a.getElement().removeAttribute(
+                                "aria-current"
+                        );
+                    }
+                });
+
+        UI.getCurrent().getPage().executeJs(
+                "document.documentElement.lang=$0",
+                getLocale().getLanguage()
+        );
     }
 }

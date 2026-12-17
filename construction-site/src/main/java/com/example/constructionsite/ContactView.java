@@ -1,359 +1,288 @@
 package com.example.constructionsite;
 
-import java.util.regex.Pattern;
-
-import org.springframework.web.client.RestClientException;
-
+import com.vaadin.flow.component.*;
 import com.vaadin.flow.component.button.Button;
-import com.vaadin.flow.component.button.ButtonVariant;
-import com.vaadin.flow.component.dialog.Dialog;
-import com.vaadin.flow.component.html.Anchor;
-import com.vaadin.flow.component.html.H1;
-import com.vaadin.flow.component.html.H2;
-import com.vaadin.flow.component.html.Paragraph;
-import com.vaadin.flow.component.orderedlayout.FlexComponent;
-import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
-import com.vaadin.flow.component.orderedlayout.VerticalLayout;
-import com.vaadin.flow.component.textfield.EmailField;
-import com.vaadin.flow.component.textfield.TextArea;
-import com.vaadin.flow.component.textfield.TextField;
-import com.vaadin.flow.component.upload.Upload;
-import com.vaadin.flow.component.upload.UploadI18N;
-import com.vaadin.flow.router.HasDynamicTitle;
-import com.vaadin.flow.router.Route;
-import com.vaadin.flow.router.RouteParameters;
-import com.vaadin.flow.router.RouterLink;
-import com.vaadin.flow.server.VaadinSession;
+import com.vaadin.flow.component.html.*;
+import com.vaadin.flow.component.icon.VaadinIcon;
+import com.vaadin.flow.router.*;
 import com.vaadin.flow.server.auth.AnonymousAllowed;
+import static com.example.constructionsite.Site.*;
+
+import com.vaadin.flow.component.button.ButtonVariant;
+import com.vaadin.flow.component.textfield.*;
+import com.vaadin.flow.component.upload.*;
+import com.vaadin.flow.server.VaadinSession;
+import org.springframework.web.client.RestClientException;
+import java.util.regex.Pattern;
 
 @Route(value = "contact", layout = MainLayout.class)
 @AnonymousAllowed
-public class ContactView extends VerticalLayout
+public class ContactView extends Div
         implements HasDynamicTitle {
 
     private static final Pattern EMAIL_PATTERN = Pattern.compile(
             "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$");
 
-    private final MailService mailService;
-    private final AbuseProtection protection;
-    private final String sessionId;
-    private final ContactAttachments attachments;
-    private final Dialog quoteDialog;
-
-    private final Paragraph status = new Paragraph();
-
     public ContactView(
-            MailService mailService,
-            AbuseProtection protection) {
-        this.mailService = mailService;
-        this.protection = protection;
+            MailService mail,
+            AbuseProtection guard
+    ) {
 
-        this.sessionId = VaadinSession.getCurrent()
-                .getSession()
-                .getId();
+        addClassName("iz-page");
+        addClassName("iz-contact");
 
-        this.attachments = new ContactAttachments(protection, sessionId);
+        String session = VaadinSession.getCurrent()
+                .getSession().getId();
 
-        this.quoteDialog = buildQuoteDialog();
+        var files = new ContactAttachments(
+                guard,
+                session
+        );
 
-        addClassName("contact-view");
-        setAlignItems(FlexComponent.Alignment.CENTER);
+        var name = new TextField(t("iz.name"));
+        var email = new EmailField(t("quote.email"));
+        var message = new TextArea(t("iz.message"));
 
-        status.getElement().setAttribute("role", "status");
-        status.getElement().setAttribute("aria-live", "polite");
-
-        add(buildHeader(), status, buildInfoAndMap());
-
-        addDetachListener(event -> {
-            quoteDialog.close();
-            attachments.clear();
-        });
-    }
-
-    private HorizontalLayout buildHeader() {
-        H1 heading = new H1(getTranslation("contact.heading"));
-
-        Button quoteButton = new Button(
-                getTranslation("contact.get-quote"),
-                event -> quoteDialog.open());
-
-        quoteButton.addThemeVariants(
-                ButtonVariant.LUMO_PRIMARY,
-                ButtonVariant.LUMO_LARGE);
-
-        HorizontalLayout header = new HorizontalLayout(heading, quoteButton);
-
-        header.setWidthFull();
-        header.setAlignItems(FlexComponent.Alignment.CENTER);
-        header.addClassName("contact-header");
-
-        return header;
-    }
-
-    private HorizontalLayout buildInfoAndMap() {
-        Anchor phone = new Anchor(
-                "tel:" + CompanyInfo.PHONE.replace(" ", ""),
-                CompanyInfo.PHONE);
-
-        Anchor email = new Anchor(
-                "mailto:" + CompanyInfo.EMAIL,
-                CompanyInfo.EMAIL);
-
-        VerticalLayout infoPanel = new VerticalLayout(
-                new H2(getTranslation("contact.visit-us")),
-                new Paragraph(CompanyInfo.ADDRESS_LINE_1),
-                new Paragraph(CompanyInfo.ADDRESS_LINE_2),
-                phone,
-                email,
-                new Paragraph(
-                        getTranslation("footer.hours-days")),
-                new Paragraph(
-                        getTranslation("footer.hours-weekend")));
-
-        infoPanel.addClassName("contact-info-panel");
-        infoPanel.add(new RouterLink(
-                getTranslation("legal.complaints.title"),
-                LegalView.class,
-                new RouteParameters("document", "complaints")
-        ));
-
-        ConsentGoogleMap mapPanel = new ConsentGoogleMap();
-
-        HorizontalLayout layout = new HorizontalLayout(infoPanel, mapPanel);
-
-        layout.addClassName("contact-info-map");
-        layout.setWidthFull();
-
-        return layout;
-    }
-
-    @Override
-    public String getPageTitle() {
-        return getTranslation("page-title.contact");
-    }
-
-    private Dialog buildQuoteDialog() {
-        Dialog dialog = new Dialog();
-        dialog.setHeaderTitle(getTranslation("quote.title"));
-        dialog.setWidth("min(95vw, 560px)");
-
-        TextField first = new TextField(getTranslation("quote.first-name"));
-
-        TextField last = new TextField(getTranslation("quote.last-name"));
-
-        EmailField email = new EmailField(getTranslation("quote.email"));
-
-        TextArea message = new TextArea(getTranslation("quote.message"));
-
-        first.setMaxLength(80);
-        last.setMaxLength(80);
+        name.setMaxLength(160);
         email.setMaxLength(254);
         message.setMaxLength(4000);
 
-        first.setRequiredIndicatorVisible(true);
-        last.setRequiredIndicatorVisible(true);
+        name.getElement().setProperty(
+                "autocomplete", "name"
+        );
+
+        email.getElement().setProperty(
+                "autocomplete", "email"
+        );
+
+        message.setPlaceholder(t("iz.hint"));
+
+        name.setRequiredIndicatorVisible(true);
         email.setRequiredIndicatorVisible(true);
         message.setRequiredIndicatorVisible(true);
 
-        first.getElement().setProperty(
-                "autocomplete", "given-name");
-        last.getElement().setProperty(
-                "autocomplete", "family-name");
-        email.getElement().setProperty(
-                "autocomplete", "email");
+        name.setErrorMessage(t("iz.badName"));
+        email.setErrorMessage(t("quote.error.email"));
+        message.setErrorMessage(t("quote.error.message"));
 
-        first.setWidthFull();
-        last.setWidthFull();
-        email.setWidthFull();
-        message.setWidthFull();
+        var error = new Paragraph();
+        var done = new Paragraph();
 
-        Upload upload = new Upload(attachments);
-        upload.setAcceptedFileTypes(
-                "image/png",
-                "image/jpeg");
-        upload.setMaxFiles(ContactAttachments.MAX_FILES);
-        upload.setMaxFileSize(
-                ContactAttachments.MAX_FILE_BYTES);
-        upload.addClassName("contact-upload");
-        upload.setI18n(buildUploadI18n());
+        error.getElement().setAttribute(
+                "role", "alert"
+        );
 
-        Paragraph formStatus = new Paragraph();
-        formStatus.getElement().setAttribute(
-                "role", "alert");
+        done.getElement()
+                .setAttribute("role", "status")
+                .setAttribute("aria-live", "polite");
 
-        upload.addFileRejectedListener(event -> formStatus.setText(
-                getTranslation("quote.upload-error")));
+        var send = new Button(t("quote.send"));
 
-        upload.addFailedListener(event -> {
-            attachments.remove(event.getFileName());
-            formStatus.setText(
-                    getTranslation("quote.upload-error"));
+        send.addThemeVariants(
+                ButtonVariant.LUMO_PRIMARY
+        );
+
+        send.setDisableOnClick(true);
+
+        var up = new Upload(files);
+
+        up.setI18n(buildUploadI18n());
+
+        up.setAcceptedFileTypes(
+                "image/jpeg",
+                "image/png"
+        );
+
+        up.setMaxFiles(ContactAttachments.MAX_FILES);
+
+        up.setMaxFileSize(
+                ContactAttachments.MAX_FILE_BYTES
+        );
+
+        up.addFileRejectedListener(
+                e -> error.setText(t("quote.upload-error"))
+        );
+
+        up.addFailedListener(e -> {
+            files.remove(e.getFileName());
+            error.setText(t("quote.upload-error"));
         });
 
-        upload.getElement()
-                .addEventListener("file-remove", event -> {
-                    String filename = event.getEventData()
-                            .get("event.detail.file.name")
-                            .asString();
+        up.addFileRemovedListener(
+                e -> files.remove(e.getFileName())
+        );
 
-                    attachments.remove(filename);
-                })
-                .addEventData("event.detail.file.name");
+        up.addStartedListener(
+                e -> send.setEnabled(false)
+        );
 
-        Paragraph privacy = new Paragraph(
-                getTranslation("quote.privacy-notice") + " ");
+        up.addAllFinishedListener(
+                e -> send.setEnabled(true)
+        );
 
-        privacy.add(
-                new RouterLink(
-                        getTranslation("legal.privacy.title"),
-                        LegalView.class,
-                        new RouteParameters("document", "privacy")));
+        addDetachListener(e -> files.clear());
 
-        Button submit = new Button(getTranslation("quote.send"));
+        send.addClickListener(e -> {
 
-        submit.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
-        submit.setDisableOnClick(true);
+            error.setText("");
+            done.setText("");
 
-        submit.addClickListener(event -> {
             try {
-                if (!validate(first, last, email, message)) {
-                    formStatus.setText(
-                            getTranslation("quote.validation-error"));
 
-                    if (first.isInvalid()) {
-                        first.focus();
-                    } else if (last.isInvalid()) {
-                        last.focus();
+                String n = name.getValue().strip();
+                String from = email.getValue().strip();
+                String msg = message.getValue().strip();
+
+                name.setInvalid(
+                        n.isBlank()
+                        || n.length() > 160
+                        || n.lines().count() > 1
+                );
+
+                email.setInvalid(
+                        from.length() > 254
+                        || !EMAIL_PATTERN.matcher(from).matches()
+                );
+
+                message.setInvalid(
+                        msg.isBlank()
+                        || msg.length() > 4000
+                );
+
+                if (name.isInvalid()
+                        || email.isInvalid()
+                        || message.isInvalid()) {
+
+                    error.setText(
+                            t("quote.validation-error")
+                    );
+
+                    if (name.isInvalid()) {
+                        name.focus();
                     } else if (email.isInvalid()) {
                         email.focus();
                     } else {
                         message.focus();
                     }
+
                     return;
                 }
 
-                if (!protection.allowContact(sessionId)) {
-                    formStatus.setText(
-                            getTranslation("quote.rate-limit"));
+                if (up.isUploading()) {
+                    error.setText(t("iz.wait"));
                     return;
                 }
 
-                var photos = attachments.collect();
+                if (!guard.allowContact(session)) {
+                    error.setText(t("quote.rate-limit"));
+                    return;
+                }
 
-                mailService.sendContactMessage(
-                        first.getValue().trim()
-                        + " "
-                        + last.getValue().trim(),
-                        email.getValue().trim(),
-                        message.getValue().trim(),
-                        photos);
+                mail.sendContactMessage(
+                        n,
+                        from,
+                        msg,
+                        files.collect()
+                );
 
-                status.setText(
-                        getTranslation(
-                                "quote.success",
-                                first.getValue().trim()));
+                files.clear();
+                up.clearFileList();
 
-                dialog.close();
-            } catch (IllegalArgumentException exception) {
-                formStatus.setText(
-                        getTranslation("quote.upload-error"));
-            } catch (RestClientException
-                    | IllegalStateException exception) {
-                formStatus.setText(
-                        getTranslation("quote.error"));
-            } finally {
-                submit.setEnabled(true);
-            }
-        });
-
-        Button cancel = new Button(
-                getTranslation("quote.cancel"),
-                event -> dialog.close());
-
-        HorizontalLayout names = new HorizontalLayout(first, last);
-
-        names.addClassName("quote-name-row");
-        names.setWidthFull();
-
-        HorizontalLayout actions = new HorizontalLayout(submit, cancel);
-
-        actions.getStyle().set("flex-wrap", "wrap");
-
-        VerticalLayout form = new VerticalLayout(
-                names,
-                email,
-                message,
-                new Paragraph(
-                        getTranslation("quote.photo-limits")),
-                upload,
-                privacy,
-                formStatus,
-                actions);
-
-        form.setPadding(false);
-        dialog.add(form);
-
-        dialog.addOpenedChangeListener(event -> {
-            if (event.isOpened()) {
-                first.focus();
-            } else {
-                upload.interruptUpload();
-                attachments.clear();
-                upload.clearFileList();
-
-                first.clear();
-                last.clear();
+                name.clear();
                 email.clear();
                 message.clear();
 
-                formStatus.setText("");
+                done.setText(
+                        getTranslation("quote.success", n)
+                );
 
-                first.setInvalid(false);
-                last.setInvalid(false);
-                email.setInvalid(false);
-                message.setInvalid(false);
+            } catch (IllegalArgumentException ex) {
+
+                error.setText(
+                        t("quote.upload-error")
+                );
+
+            } catch (RestClientException
+                    | IllegalStateException ex) {
+
+                error.setText(t("quote.error"));
+
+            } finally {
+
+                send.setEnabled(true);
             }
         });
 
-        return dialog;
+        var notice = new Paragraph(
+                t("quote.privacy-notice") + " "
+        );
+
+        var privacy = new Anchor(
+                "/legal/privacy",
+                t("iz.policy")
+        );
+
+        privacy.getElement()
+                .setAttribute("target", "_blank")
+                .setAttribute("rel", "noopener");
+
+        notice.add(privacy);
+
+        var form = box(
+                "iz-form",
+                new H2(t("quote.title")),
+                name,
+                email,
+                message,
+                new Paragraph(t("quote.photo-limits")),
+                up,
+                notice,
+                error,
+                done,
+                send
+        );
+
+        form.getElement()
+                .setAttribute("role", "form")
+                .setAttribute(
+                        "aria-label",
+                        t("quote.title")
+                );
+
+        var info = box(
+                "iz-info",
+                new H2(t("nav.contact")),
+                phone(),
+                mail(),
+                new Paragraph(CompanyInfo.ADDRESS),
+                new H3(t("contact.hours")),
+                new Paragraph(t("footer.hours-days")),
+                new Paragraph(t("footer.hours-weekend")),
+                legal("complaints")
+        );
+
+        var lead = new Paragraph(t("iz.how") + " ");
+
+        lead.add(phone());
+
+        add(
+                new H1(t("iz.talk")),
+                lead,
+                box(
+                        "iz-columns",
+                        form,
+                        box(
+                                "iz-side",
+                                info,
+                                new ConsentGoogleMap()
+                        )
+                )
+        );
     }
 
-    private boolean validate(
-            TextField first,
-            TextField last,
-            EmailField email,
-            TextArea message) {
-        first.setInvalid(
-                first.getValue().isBlank()
-                || first.getValue().length() > 80);
-
-        last.setInvalid(
-                last.getValue().isBlank()
-                || last.getValue().length() > 80);
-
-        String address = email.getValue().trim();
-
-        email.setInvalid(
-                address.length() > 254
-                || !EMAIL_PATTERN.matcher(address).matches());
-
-        message.setInvalid(
-                message.getValue().isBlank()
-                || message.getValue().length() > 4000);
-
-        first.setErrorMessage(
-                getTranslation("quote.error.first-name"));
-        last.setErrorMessage(
-                getTranslation("quote.error.last-name"));
-        email.setErrorMessage(
-                getTranslation("quote.error.email"));
-        message.setErrorMessage(
-                getTranslation("quote.error.message"));
-
-        return !first.isInvalid()
-                && !last.isInvalid()
-                && !email.isInvalid()
-                && !message.isInvalid();
+    @Override
+    public String getPageTitle() {
+        return t("page-title.contact");
     }
 
     private UploadI18N buildUploadI18n() {

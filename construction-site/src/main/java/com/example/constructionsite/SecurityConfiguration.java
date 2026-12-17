@@ -68,7 +68,7 @@ public class SecurityConfiguration {
 
                 http.headers(headers -> headers
                                 .contentSecurityPolicy(policy -> policy.policyDirectives(
-                                                "object-src 'none'; "
+                                                "object-src 'none'; frame-src 'self' https://www.google.com https://maps.google.com; "
                                                                 + "base-uri 'self'; "
                                                                 + "frame-ancestors 'none'; "
                                                                 + "form-action 'self'"))

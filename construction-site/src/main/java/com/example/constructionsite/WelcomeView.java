@@ -1,112 +1,124 @@
 package com.example.constructionsite;
 
-import com.vaadin.flow.component.UI;
+import com.vaadin.flow.component.*;
 import com.vaadin.flow.component.button.Button;
-import com.vaadin.flow.component.button.ButtonVariant;
-import com.vaadin.flow.component.html.H1;
-import com.vaadin.flow.component.html.Image;
-import com.vaadin.flow.component.html.Paragraph;
-import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
-import com.vaadin.flow.component.orderedlayout.VerticalLayout;
-import com.vaadin.flow.router.HasDynamicTitle;
-import com.vaadin.flow.router.Route;
+import com.vaadin.flow.component.html.*;
+import com.vaadin.flow.component.icon.VaadinIcon;
+import com.vaadin.flow.router.*;
 import com.vaadin.flow.server.auth.AnonymousAllowed;
+import static com.example.constructionsite.Site.*;
 
-/**
- * Landing page: hero (background photo + 2 call-to-action buttons), then a
- * Featured Projects section, then a Trusted Partners section.
- *
- * Note: Project names/descriptions come from the database as entered, so they
- * are not automatically translated - only the surrounding page text (headings,
- * buttons, etc.) switches language.
- */
 @Route(value = "", layout = MainLayout.class)
 @AnonymousAllowed
-public class WelcomeView extends VerticalLayout implements HasDynamicTitle {
+public class WelcomeView extends Div
+        implements HasDynamicTitle {
 
-    public WelcomeView(ProjectRepository projectRepository) {
-        setPadding(false);
-        setSpacing(false);
-        setWidthFull();
-        addClassName("welcome-page");
+    public WelcomeView(ProjectRepository db) {
 
-        add(buildHero());
-        // add(buildFeaturedProjects(projectRepository));
-        // add(buildTrustedPartners());
+        addClassName("iz-page");
+
+        var photo = new Image(
+                "/images/berek-1280.jpg",
+                ""
+        );
+
+        photo.getElement()
+                .setAttribute(
+                        "srcset",
+                        "/images/berek-640.jpg 640w, "
+                        + "/images/berek-1280.jpg 1280w"
+                )
+                .setAttribute(
+                        "sizes",
+                        "(max-width: 760px) 94vw, "
+                        + "(max-width: 1240px) 48vw, 600px"
+                )
+                .setAttribute("fetchpriority", "high")
+                .setAttribute("width", "1280")
+                .setAttribute("height", "960");
+
+        var work = new RouterLink(
+                t("iz.work") + " →",
+                ProjectsView.class
+        );
+
+        add(
+                box(
+                        "iz-hero",
+                        box(
+                                "iz-intro",
+                                new Span(
+                                        "IZZY GRADNJA NOVAK · BEREK"
+                                ),
+                                new H1(t("iz.head")),
+                                new Paragraph(t("iz.lead")),
+                                box(
+                                        "iz-actions",
+                                        quote(),
+                                        work
+                                )
+                        ),
+                        photo
+                )
+        );
+
+        add(
+                new H2(t("iz.help")),
+                box(
+                        "iz-grid",
+                        service("new", VaadinIcon.HOME),
+                        service("renew", VaadinIcon.TOOLS),
+                        service("build", VaadinIcon.BUILDING)
+                )
+        );
+
+        var picks = db
+                .findTop3ByVisibleTrueAndFeaturedTrueOrderByDisplayOrderAscIdAsc();
+
+        if (!picks.isEmpty()) {
+
+            add(
+                    box(
+                            "iz-section",
+                            new H2(t("iz.selected")),
+                            new RouterLink(
+                                    t("featured.view-all") + " →",
+                                    ProjectsView.class
+                            )
+                    ),
+                    ProjectCardFactory.grid(
+                            db, picks, true
+                    )
+            );
+        }
+
+        add(invitation());
     }
 
-    private VerticalLayout buildHero() {
-        VerticalLayout hero = new VerticalLayout();
-        hero.setSizeFull();
-        hero.setAlignItems(Alignment.CENTER);
-        hero.setJustifyContentMode(JustifyContentMode.CENTER);
-        hero.addClassName("welcome-view");
-        hero.getStyle().set(
-                "background-image",
-                "url('/images/PozadinaV3.png')");
+    private Div service(
+            String key,
+            VaadinIcon icon
+    ) {
 
-        Image logo = new Image(
-                "/images/IzzyW2.png",
-                "Izzy Gradnja Novak Logo");
-        logo.setWidth("220px");
-        logo.addClassName("welcome-logo");
+        var mark = icon.create();
 
-        H1 welcomeText = new H1(getTranslation("welcome.heading"));
+        mark.getElement().setAttribute(
+                "aria-hidden", "true"
+        );
 
-        Paragraph tagline = new Paragraph(getTranslation("welcome.tagline"));
-        tagline.addClassName("tagline");
-
-        Button exploreButton = new Button(getTranslation("welcome.explore-projects"));
-        exploreButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY, ButtonVariant.LUMO_LARGE);
-        exploreButton.addClickListener(e -> UI.getCurrent().navigate(ProjectsView.class));
-
-        Button startButton = new Button(getTranslation("welcome.start-project"));
-        startButton.addThemeVariants(ButtonVariant.LUMO_LARGE);
-        startButton.addClassName("hero-secondary-btn");
-        startButton.addClickListener(e -> UI.getCurrent().navigate(ContactView.class));
-
-        HorizontalLayout heroButtons = new HorizontalLayout(exploreButton, startButton);
-        heroButtons.addClassName("hero-buttons");
-
-        VerticalLayout content = new VerticalLayout(logo, welcomeText, tagline, heroButtons);
-        content.setAlignItems(Alignment.CENTER);
-        content.addClassName("welcome-content");
-
-        hero.add(content);
-        return hero;
+        return box(
+                "iz-service",
+                mark,
+                box(
+                        "iz-detail",
+                        new H3(t("iz." + key)),
+                        new Paragraph(t("iz." + key + ".text"))
+                )
+        );
     }
 
-    /*
-     * private VerticalLayout buildTrustedPartners() {
-     * VerticalLayout section = new VerticalLayout();
-     * section.addClassName("trusted-partners");
-     * section.setAlignItems(Alignment.CENTER);
-     * 
-     * section.add(new H2(getTranslation("partners.heading")));
-     * 
-     * HorizontalLayout logos = new HorizontalLayout(
-     * partnerBadge("Partner One"),
-     * partnerBadge("Partner Two"),
-     * partnerBadge("Partner Three"),
-     * partnerBadge("Partner Four")
-     * );
-     * logos.addClassName("partner-logos");
-     * 
-     * 
-     * section.add(logos);
-     * return section;
-     * }
-     * 
-     * 
-     * private Div partnerBadge(String label) {
-     * Div badge = new Div();
-     * badge.setText(label);
-     * badge.addClassName("partner-logo");
-     * return badge;
-     * }
-     */
     @Override
     public String getPageTitle() {
-        return getTranslation("page-title.welcome");
+        return t("page-title.welcome");
     }
 }

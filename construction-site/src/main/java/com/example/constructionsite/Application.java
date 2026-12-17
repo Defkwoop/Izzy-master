@@ -36,7 +36,7 @@ public class Application implements AppShellConfigurator {
     public void configurePage(AppShellSettings settings) {
         settings.addFavIcon(
                 "icon",
-                "/images/IzzyW2.png",
+                "/images/izzy-32.png",
                 "32x32"
         );
     }
